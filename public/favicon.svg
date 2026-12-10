@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Pomegranate favicon">
+  <defs>
+    <linearGradient id="favGrad" x1="12" y1="12" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B51F36" />
+      <stop offset="100%" stop-color="#78172B" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#FFF9F5" />
+  <path d="M36 14C41.5 9 49.5 9 51.5 12.5C49 17.5 41.5 18.5 36 14Z" fill="#477A55" />
+  <path d="M25.5 18.5L23 11L29.2 14.5L32 9L34.8 14.5L41 11L38.5 18.5H25.5Z" fill="#78172B" />
+  <path d="M32 17.5C20.5 17.5 12.5 26.2 12.5 36.8C12.5 48 21.2 56 32 56C42.8 56 51.5 48 51.5 36.8C51.5 26.2 43.5 17.5 32 17.5Z" fill="url(#favGrad)" />
+  <path d="M32 28C32 28 27.5 33 27.5 36C27.5 38.6 29.5 40.6 32 40.6C34.5 40.6 36.5 38.6 36.5 36C36.5 33 32 28 32 28Z" fill="#FFF9F5" />
+  <path d="M24.8 38C24.8 38 21.6 41.6 21.6 43.7C21.6 45.5 23 47 24.8 47C26.6 47 28 45.5 28 43.7C28 41.6 24.8 38 24.8 38Z" fill="#F8E6E8" />
+  <path d="M39.2 38C39.2 38 36 41.6 36 43.7C36 45.5 37.4 47 39.2 47C41 47 42.4 45.5 42.4 43.7C42.4 41.6 39.2 38 39.2 38Z" fill="#F8E6E8" />
+</svg>
