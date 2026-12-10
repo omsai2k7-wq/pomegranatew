@@ -1,16 +1,20 @@
 import React from 'react';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function TermsPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Platform Guidelines</span>
-          <h1>Terms &amp; Conditions</h1>
-          <p className="text-muted" style={{ marginBottom: 0 }}>
-            Scope, safety boundaries, and responsible use of Pomegranate.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Platform Guidelines</span>
+            <h1>Terms &amp; Conditions</h1>
+            <p className="text-muted" style={{ marginBottom: 0 }}>
+              Scope, safety boundaries, and responsible use of Pomegranate.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 
@@ -25,9 +29,10 @@ export function TermsPage() {
             </p>
             <h3>2. No Guarantee of Stock or Compatibility</h3>
             <p>
-              Discovery Scores (0–100%) are ranking heuristics for discovery and never imply medical
-              compatibility. Recorded blood bank stock counts are indicative portal figures—always
-              verify live component availability directly with the licensed blood centre.
+              Discovery Scores (0–100%) are ranking heuristics for donor discovery and never imply
+              medical compatibility. Blood availability figures reflect updates submitted by
+              participating blood centres; always verify live component availability and
+              crossmatching directly with the licensed blood bank.
             </p>
             <h3>3. Rare Phenotype Safety</h3>
             <p>

@@ -12,7 +12,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { PomegranateHeroIllustration, PomegranateMark } from '../components/BrandLogo.jsx';
+import { PomegranateMark } from '../components/BrandLogo.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 import { MedicalDisclaimer, Emergency112Notice } from '../components/MedicalDisclaimer.jsx';
 import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from '../components/StatusBadge.jsx';
 import { BLOOD_GROUP_CARDS } from '../data/bloodGroupInfo.js';
@@ -92,8 +93,20 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="hero-visual-card">
-              <PomegranateHeroIllustration />
+            <div className="hero-visual-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem' }}>
+              <PomegranatePhoto
+                variant="hero"
+                eager
+                float
+                alt="Split-open pomegranate with glistening ruby seeds and a falling drop representing Pomegranate blood donor care"
+                sizes="(max-width: 640px) 260px, 350px"
+              />
+              <span
+                className="badge badge--neutral"
+                style={{ background: '#FFF9F5', borderColor: 'var(--color-blush-strong)', color: 'var(--color-primary-dark)' }}
+              >
+                Connecting Donors. Saving Lives.
+              </span>
             </div>
           </div>
 
@@ -122,11 +135,13 @@ export function HomePage() {
       <section className="section section--surface">
         <div className="container">
           <div className="section-header">
-            <span className="section-kicker">How Pomegranate Works</span>
-            <h2>Structured coordination instead of frantic phone trees</h2>
-            <p className="text-muted">
-              Every step respects donor privacy, transparent scoring, and clinical decision boundaries.
-            </p>
+            <div style={{ maxWidth: 680 }}>
+              <span className="section-kicker">How Pomegranate Works</span>
+              <h2>Structured coordination instead of frantic phone trees</h2>
+              <p className="text-muted" style={{ marginBottom: 0 }}>
+                Every step respects donor privacy, transparent scoring, and clinical decision boundaries.
+              </p>
+            </div>
           </div>
           <div className="grid-4">
             {[
@@ -151,21 +166,32 @@ export function HomePage() {
       <section className="section">
         <div className="container">
           <div className="split-panel">
-            <div className="card card--blush">
-              <span className="section-kicker">Why Every Drop Matters</span>
-              <h2>Seeded community care, not emergency panic</h2>
-              <p>
-                Just as a pomegranate holds hundreds of ruby seeds protected inside one vessel,
-                reliable blood readiness depends on everyday citizens, hospitals, blood centres,
-                and student volunteers working together calmly.
-              </p>
-              <p className="text-muted" style={{ marginBottom: '1.25rem' }}>
-                Pomegranate helps families avoid unverified social-media forwards while preserving
-                strict clinical boundaries: licensed blood centres perform all screening and crossmatching.
-              </p>
-              <Link to="/about" className="btn btn--primary btn--sm">
-                Read Our Mission <ArrowRight size={15} />
-              </Link>
+            <div className="card card--blush" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem' }}>
+              <div className="pom-split-row">
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+                  <span className="section-kicker">Why Every Drop Matters</span>
+                  <h2>Seeded community care, not emergency panic</h2>
+                  <p>
+                    Just as a pomegranate holds hundreds of ruby seeds protected inside one vessel,
+                    reliable blood readiness depends on everyday citizens, hospitals, blood centres,
+                    and student volunteers working together calmly.
+                  </p>
+                  <p className="text-muted" style={{ marginBottom: '1.25rem' }}>
+                    Pomegranate helps families avoid unverified social-media forwards while preserving
+                    strict clinical boundaries: licensed blood centres perform all screening and crossmatching.
+                  </p>
+                  <Link to="/about" className="btn btn--primary btn--sm">
+                    Read Our Mission <ArrowRight size={15} />
+                  </Link>
+                </div>
+                <div style={{ flex: '0 0 auto', marginInline: 'auto' }}>
+                  <PomegranatePhoto
+                    variant="section"
+                    alt="Split-open pomegranate showing ruby seeds protected inside one vessel"
+                    sizes="(max-width: 640px) 180px, 240px"
+                  />
+                </div>
+              </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -334,9 +360,12 @@ export function HomePage() {
       {/* 7. Community Impact & Stories */}
       <section className="section">
         <div className="container">
-          <div className="section-header">
-            <span className="section-kicker">Community Impact &amp; Stories</span>
-            <h2>Donor &amp; Family Coordination Experiences</h2>
+          <div className="section-header pom-split-row" style={{ maxWidth: '100%' }}>
+            <div>
+              <span className="section-kicker">Community Impact &amp; Stories</span>
+              <h2>Donor &amp; Family Coordination Experiences</h2>
+            </div>
+            <PomegranatePhoto variant="arils" alt="" />
           </div>
 
           <div className="grid-3">
@@ -403,19 +432,34 @@ export function HomePage() {
       {/* 9. Final CTA */}
       <section className="section">
         <div className="container">
-          <div className="card card--blush" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
-            <h2>Ready to coordinate across all 6 community portals?</h2>
-            <p className="text-muted" style={{ maxWidth: '58ch', marginInline: 'auto' }}>
-              Sign in as a Donor, Patient, Blood Bank, Hospital, Volunteer, or Administrator, or
-              register a fresh account to get started right away.
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <Link to="/login" className="btn btn--primary btn--lg">
-                Sign In to Portal
-              </Link>
-              <Link to="/find-donors" className="btn btn--secondary btn--lg">
-                Smart Donor Discovery
-              </Link>
+          <div className="card card--blush" style={{ padding: '2.5rem 1.75rem' }}>
+            <div className="pom-split-row">
+              <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+                <h2>Ready to support life-saving community care?</h2>
+                <p className="text-muted" style={{ maxWidth: '54ch' }}>
+                  Register as a voluntary donor, coordinate urgent blood assistance for your family
+                  or hospital, or search consenting donors across Indian cities.
+                </p>
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <Link to="/register" className="btn btn--primary btn--lg">
+                    Create Account
+                  </Link>
+                  <Link to="/find-donors" className="btn btn--secondary btn--lg">
+                    Smart Donor Discovery
+                  </Link>
+                  <Link to="/login" className="btn btn--ghost btn--lg">
+                    Sign In
+                  </Link>
+                </div>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'center', flex: '0 0 auto' }}>
+                <PomegranatePhoto
+                  variant="cta"
+                  glow="blush"
+                  alt="Pomegranate community blood donation care"
+                  sizes="(max-width: 640px) 180px, 240px"
+                />
+              </div>
             </div>
           </div>
         </div>

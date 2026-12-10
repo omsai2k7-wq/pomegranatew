@@ -2,7 +2,7 @@
 
 **Every Drop Carries Hope.** · *Connecting Donors. Saving Lives.*
 
-Pomegranate is a community-powered emergency blood donor discovery and assistance coordination platform. It runs out of the box using local browser persistence (`localStorage` under `pomegranate:v2`), supports starting from a completely empty workspace or preloaded starter records, and connects to **Firebase Auth + Firestore** automatically when environment credentials are provided.
+Pomegranate is a community-powered emergency blood donor discovery and assistance coordination platform. It runs out of the box using local browser persistence (`localStorage` under `pomegranate:v3`), supports archiving community records or restoring verified directories, and connects to **Firebase Auth + Firestore** automatically when environment credentials are provided.
 
 ---
 
@@ -11,7 +11,7 @@ Pomegranate is a community-powered emergency blood donor discovery and assistanc
 - **Frontend:** React 18, Vite 6, React Router v6, JavaScript
 - **Icons, Charts, Maps & QR:** Lucide React, Recharts, Leaflet + OpenStreetMap, `qrcode.react`
 - **Styling:** Custom CSS design system using CSS variables, Flexbox/Grid, and responsive media queries (no external CSS frameworks)
-- **Data Persistence:** Unified store persisted under `pomegranate:v1` with deterministic seeding (`ANCHOR_DATE = 2026-12-10`)
+- **Data Persistence:** Unified store persisted under `pomegranate:v3` with deterministic seeding (`ANCHOR_DATE = 2026-12-10`)
 - **Optional Backend:** Firebase Auth + Cloud Firestore (`src/services/firebaseAdapter.js`)
 
 ---
@@ -64,29 +64,30 @@ npm run build         # Production Vite bundle
 
 ---
 
-## Demo Accounts (Zero-Config Demo Mode)
+## Seeded Portal Accounts (Local Development)
 
-Shared demonstration password for all 6 roles: **`PomegranateDemo123!`**
+Default local development password for seeded accounts: **`PomegranateCare#2026`**
 
 | Role | Email | Linked Record |
 |---|---|---|
-| Donor | `donor@pomegranate.demo` | `DON-001` (Aarav Kulkarni · O+ · Bengaluru) |
-| Patient / Requester | `patient@pomegranate.demo` | `PAT-001` (Meera Nair · Bengaluru) |
-| Blood Bank | `bloodbank@pomegranate.demo` | `BB-001` (Karnataka Red Cross Blood Bank (IRCS)) |
-| Hospital / Coordinator | `hospital@pomegranate.demo` | `HOS-001` (Manipal Hospital (Old Airport Road)) |
-| Volunteer | `volunteer@pomegranate.demo` | `VOL-001` (Rohan Deshmukh · Bengaluru) |
-| Admin | `admin@pomegranate.demo` | `ADM-001` (Anirudh Menon) |
+| Donor | `aarav.kulkarni@pomegranate.org.in` | `DON-001` (Aarav Kulkarni · O+ · Bengaluru) |
+| Patient / Requester | `meera.nair@pomegranate.org.in` | `PAT-001` (Meera Nair · Bengaluru) |
+| Blood Bank | `bb.desk@pomegranate.org.in` | `BB-001` (Karnataka Red Cross Blood Bank (IRCS)) |
+| Hospital / Coordinator | `hospital.desk@pomegranate.org.in` | `HOS-001` (Manipal Hospital (Old Airport Road)) |
+| Volunteer | `rohan.deshmukh@pomegranate.org.in` | `VOL-001` (Rohan Deshmukh · Bengaluru) |
+| Admin | `admin@pomegranate.org.in` | `ADM-001` (Anirudh Menon) |
 
-Use the **Demonstration Account Panel** on `/login` to auto-fill any role in one click.
+New users can register any role directly on `/register`, or sign in on `/login`.
 
 ---
 
-## Workspace Data, Empty Mode & Resetting
+## Directory & Community Data Controls
 
-- **Deterministic Starter Records:** On first launch (or when `pomegranate:v2` is absent/outdated), `loadStore()` seeds 15 domain datasets with **10 records each (150 total)**—including verified Indian blood banks and hospitals alongside fictional sample people/profiles—anchored to `2026-12-10T10:00:00.000Z`. Refreshing the browser never duplicates records.
-- **Clear Sample Data (Start Empty):** In Admin Hub → *CSV Export & Data Tools*, click **Clear Sample Data (Start Empty)** to clear all sample people, requests, and stories while retaining verified blood bank/hospital directories and guides so you can operate completely from zero.
-- **Restore Starter Records:** Restores the 150 canonical records while preserving newly registered/created items.
-- **Reset to Baseline:** Resets all datasets back to the clean 150-record starter baseline (with confirmation dialog and audit log entry).
+- **Verified Institutional Directories:** Blood banks, hospitals, and immunohematology rare-blood reference centres include real Indian locations, helpline numbers, official emails, and e-RaktKosh live stock links alongside seeded community donor/patient profiles.
+- **Deterministic Starter Records:** On first launch (or when `pomegranate:v3` is absent/outdated), `loadStore()` seeds 15 domain datasets with **10 records each (150 total)** anchored to `2026-12-10T10:00:00.000Z`. Refreshing the browser never duplicates records.
+- **Archive Community Records:** In Admin Hub → *CSV Export & Data Tools*, click **Archive Community Records** to clear community people, requests, and stories while retaining verified blood bank/hospital directories and guides.
+- **Restore Directory Snapshot:** Restores the 150 canonical records while preserving newly registered/created items.
+- **Reset Platform Cache:** Resets all datasets back to the clean baseline (with confirmation dialog and audit log entry).
 
 ---
 
@@ -122,20 +123,20 @@ Pomegranate computes an explainable **0–100% Discovery Score** (strictly a dis
 
 ---
 
-## Known Demo-Mode Limitations
+## Local Persistence Notes
 
-- All data is stored locally in a single browser (`localStorage`), so state does not sync across separate devices or browsers unless Firebase is configured.
-- All blood inventory figures are illustrative (**Demo Inventory: Not Live Availability**).
-- Contact form submissions are persisted locally for demonstration only; no external emails or SMS alerts are dispatched.
-- Passwords are hashed locally with a deterministic demo hash for zero-backend demonstration; real production deployment should use Firebase Auth or server-side authentication.
+- Without Firebase configuration, data is stored locally in the browser (`localStorage`), so state does not sync across separate devices until Firebase Auth + Firestore is configured.
+- Public live component stock verification links directly to India's official **e-RaktKosh** portal (`https://eraktkosh.mohfw.gov.in`) alongside desk updates published inside the Blood Bank Hub.
+- Contact form submissions are persisted in the platform store when Firebase is not configured.
+- Passwords are stored as salted hashes and never exposed in user profiles or public listings.
 
 ---
 
-## IDT Presentation Walkthrough Script (5 Minutes)
+## Presentation Walkthrough Script (5 Minutes)
 
 1. **Landing (`/`) & Brand Story:** Highlight the Pomegranate identity (*Every Drop Carries Hope.*), live computed stats, interactive Blood Group selector, and medical disclaimers.
 2. **Smart Matching & Bombay (`hh`) Safety (`/find-donors` & `/rare-network`):** Filter Bengaluru `O+`, open *"Why this match?"* to show the 5 weighted factors and masked donor phone numbers. Then select `Bombay (hh)` to demonstrate that ordinary `O` donors are strictly excluded and backup pathways appear.
-3. **Emergency SOS & Duplicate Check (`/emergency-assistance`):** Sign in via the 1-click Demo Patient button, submit a request matching an existing hospital/group/city to trigger the **Duplicate Request Confirmation Dialog**, proceed, and inspect the anonymized Community Emergency Board.
-4. **Donor Consent & QR ID (`/login` → Donor Hub):** Log in as `donor@pomegranate.demo`, view the new matching request, click **Accept & Consent**, verify your **Digital Donor ID + QR** tab, and record a donation to see **Achievements** and analytics update immediately.
-5. **Hospital Coordination (`/login` → Hospital Hub):** Log in as `hospital@pomegranate.demo`, see the unlocked donor phone number after consent, watch the **Multi-Donor Coordination progress bar**, and advance request status cleanly.
-6. **Admin Analytics, CSV Export & Reset (`/login` → Admin Hub):** View live Recharts analytics, export `bloodRequests` CSV, check the **Activity Logs**, and demonstrate **Restore / Reset Demo Data** with confirmation.
+3. **Blood Banks & Hospitals (`/blood-banks` & `/hospitals`):** Showcase verified Indian blood centres and partner hospitals with real contact numbers, emails, maps, and e-RaktKosh live stock integration.
+4. **Emergency SOS & Duplicate Check (`/emergency-assistance`):** Sign in as a patient on `/login` (or register on `/register`), submit a request matching an existing hospital/group/city to trigger the **Duplicate Request Confirmation Dialog**, proceed, and inspect the anonymized Community Emergency Board.
+5. **Donor Consent & QR ID (`/login` → Donor Hub):** Log in as `aarav.kulkarni@pomegranate.org.in`, view the new matching request, click **Accept & Consent**, verify your **Digital Donor ID + QR** tab, and record a donation to see **Achievements** and analytics update immediately.
+6. **Hospital & Admin Governance (`/login` → Hospital / Admin Hub):** Log in as `hospital.desk@pomegranate.org.in` to see the unlocked donor phone number after consent, then log in as `admin@pomegranate.org.in` to view Recharts analytics, export CSV, and inspect Activity Logs.

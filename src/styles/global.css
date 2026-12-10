@@ -8,6 +8,17 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  max-width: 100%;
+  background-color: #FFF9F5;
+  color: #252329;
+  color-scheme: light only;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;
@@ -15,15 +26,19 @@ html {
 }
 
 body {
-  margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.6;
-  color: var(--color-text);
-  background-color: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+}
+
+#root,
+main {
+  min-width: 0;
+  max-width: 100%;
+  background-color: #FFF9F5;
+  color: #252329;
 }
 
 img,
@@ -42,18 +57,25 @@ h4 {
   margin: 0 0 var(--space-3);
   font-weight: 600;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 h1 {
-  font-size: clamp(2rem, 4vw, var(--text-5xl));
+  font-size: clamp(1.85rem, 4vw, var(--text-5xl));
 }
 
 h2 {
-  font-size: clamp(1.5rem, 2.8vw, var(--text-3xl));
+  font-size: clamp(1.4rem, 2.8vw, var(--text-3xl));
 }
 
 h3 {
-  font-size: clamp(1.15rem, 2vw, var(--text-xl));
+  font-size: clamp(1.1rem, 2vw, var(--text-xl));
+}
+
+p,
+li,
+blockquote {
+  overflow-wrap: anywhere;
 }
 
 p {

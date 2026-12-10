@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../layouts/DashboardLayout.jsx';
 import { useStore } from '../context/StoreContext.jsx';
-import { demoDataService, requestService, userService } from '../services/index.js';
+import { maintenanceService, requestService, userService } from '../services/index.js';
 import { ALLOWED_STATUS_TRANSITIONS, COLLECTION_NAMES, REQUEST_STATUSES } from '../utils/constants.js';
 import { downloadCsv } from '../utils/csv.js';
 import { formatDateTime } from '../utils/date.js';
@@ -21,6 +21,7 @@ import { DataTable } from '../components/DataTable.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from '../components/StatusBadge.jsx';
 import { LoadingState } from '../components/EmptyState.jsx';
+import { MYTHS_VS_FACTS } from '../data/awarenessArticles.js';
 
 const AnalyticsCharts = lazy(() =>
   import('../components/AnalyticsCharts.jsx').then((m) => ({ default: m.AnalyticsCharts }))
@@ -35,6 +36,18 @@ export function AdminDashboard() {
   const [confirmMode, setConfirmMode] = useState(null); // 'restore' | 'reset' | { type: 'suspend', user }
   const [articleForm, setArticleForm] = useState({ title: '', category: 'Donation Basics', summary: '', content: '' });
   const [faqForm, setFaqForm] = useState({ category: 'General', question: '', answer: '' });
+  const [mythFactsDraft, setMythFactsDraft] = useState(() =>
+    MYTHS_VS_FACTS.map(({ myth, fact }) => ({ myth, fact }))
+  );
+  const mythFactsArticle = (store.awarenessArticles || []).find((article) => article.id === 'ART-005');
+
+  useEffect(() => {
+    if (mythFactsArticle) {
+      setMythFactsDraft(
+        (mythFactsArticle.mythFacts || MYTHS_VS_FACTS).map(({ myth, fact }) => ({ myth, fact }))
+      );
+    }
+  }, [mythFactsArticle]);
 
   const metrics = useMemo(() => {
     const donors = store.donors || [];
@@ -104,12 +117,24 @@ export function AdminDashboard() {
   const handleExportCsv = async (datasetKey) => {
     try {
       const rows = await userService.exportDatasetRows(datasetKey);
-      if (!rows.length) {
+      const exportRows = datasetKey === 'awarenessArticles'
+        ? rows.map((article) => ({
+            id: article.id,
+            title: article.title,
+            category: article.category,
+            summary: article.summary,
+            content: article.content,
+            mythFacts:
+              article.mythFacts ||
+              (article.id === 'ART-005' ? MYTHS_VS_FACTS : undefined),
+          }))
+        : rows;
+      if (!exportRows.length) {
         addToast('Empty dataset', `No rows to export for ${datasetKey}.`, 'warning');
         return;
       }
-      downloadCsv(`pomegranate-${datasetKey}.csv`, rows);
-      addToast('CSV Exported', `Downloaded pomegranate-${datasetKey}.csv (${rows.length} rows).`);
+      downloadCsv(`pomegranate-${datasetKey}.csv`, exportRows);
+      addToast('CSV Exported', `Downloaded pomegranate-${datasetKey}.csv (${exportRows.length} rows).`);
     } catch (err) {
       addToast('Export failed', err.message, 'error');
     }
@@ -123,6 +148,21 @@ export function AdminDashboard() {
     addToast('Article Saved', 'Awareness Centre updated immediately.');
   };
 
+  const handleSaveMythFacts = async (e) => {
+    e.preventDefault();
+    if (!mythFactsArticle) return;
+    await userService.upsertArticle({ ...mythFactsArticle, mythFacts: mythFactsDraft });
+    addToast('Guide Updated', 'Myths and facts saved.');
+  };
+
+  const handleMythFactChange = (index, field, value) => {
+    setMythFactsDraft((current) =>
+      current.map((pair, pairIndex) =>
+        pairIndex === index ? { ...pair, [field]: value } : pair
+      )
+    );
+  };
+
   const handleAddFaq = async (e) => {
     e.preventDefault();
     if (!faqForm.question.trim() || !faqForm.answer.trim()) return;
@@ -134,14 +174,14 @@ export function AdminDashboard() {
   const handleRestoreOrReset = async () => {
     try {
       if (confirmMode === 'restore') {
-        await demoDataService.restoreDemoData();
-        addToast('Sample Data Restored', 'Canonical starter records restored & audited.');
+        await maintenanceService.restoreSnapshot();
+        addToast('Snapshot Restored', 'Directory and registry snapshot restored & audited.');
       } else if (confirmMode === 'reset') {
-        await demoDataService.resetDemoData();
-        addToast('Workspace Reset', 'Store reset to clean starter baseline & audited.');
+        await maintenanceService.resetBaseline();
+        addToast('Platform Cache Reset', 'Platform records reset to verified baseline & audited.');
       } else if (confirmMode === 'empty') {
-        await demoDataService.clearToEmptyWorkspace();
-        addToast('Started Empty Workspace', 'Cleared sample community records while preserving verified facility directories.');
+        await maintenanceService.archiveCommunityRecords();
+        addToast('Community Records Archived', 'Cleared community records while preserving verified facility directories.');
       }
     } catch (err) {
       addToast('Operation failed', err.message, 'error');
@@ -153,7 +193,7 @@ export function AdminDashboard() {
   return (
     <DashboardLayout
       title="Platform Admin Governance Hub"
-      subtitle="Live Store Analytics · RBAC Moderation · CSV Exports · Seed Lifecycle"
+      subtitle="Platform Analytics · Role Moderation · CSV Exports · System Audit"
       navItems={navItems}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
@@ -351,6 +391,63 @@ export function AdminDashboard() {
                 </div>
               ))}
             </div>
+            {mythFactsArticle && (
+              <div style={{ marginTop: '1.5rem' }}>
+                <h3>Quick Myths vs Facts Pairs</h3>
+                <form onSubmit={handleSaveMythFacts}>
+                  {mythFactsDraft.map((pair, index) => (
+                    <div
+                      key={index}
+                      className="card card--soft"
+                      style={{ padding: '1rem', marginBottom: '0.75rem' }}
+                    >
+                      <h4>Pair {index + 1}</h4>
+                      <div className="form-field">
+                        <label className="form-label" htmlFor={`guide-myth-${index}`}>Myth</label>
+                        <textarea
+                          id={`guide-myth-${index}`}
+                          className="form-control"
+                          value={pair.myth}
+                          onChange={(e) => handleMythFactChange(index, 'myth', e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label className="form-label" htmlFor={`guide-fact-${index}`}>Fact</label>
+                        <textarea
+                          id={`guide-fact-${index}`}
+                          className="form-control"
+                          value={pair.fact}
+                          onChange={(e) => handleMythFactChange(index, 'fact', e.target.value)}
+                          required
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => setMythFactsDraft((current) =>
+                          current.filter((_, pairIndex) => pairIndex !== index)
+                        )}
+                      >
+                        Delete pair
+                      </button>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--sm"
+                      onClick={() => setMythFactsDraft((current) => [...current, { myth: '', fact: '' }])}
+                    >
+                      Add pair
+                    </button>
+                    <button type="submit" className="btn btn--primary btn--sm">
+                      Save guide pairs
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
           </div>
 
           <div className="card">
@@ -410,22 +507,21 @@ export function AdminDashboard() {
       {activeTab === 'datasets' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="card card--blush">
-            <h2 className="card__title">Workspace Data Lifecycle Controls</h2>
+            <h2 className="card__title">Platform Maintenance &amp; Directory Backups</h2>
             <p className="text-muted">
-              Run Pomegranate cleanly without sample people/requests using{' '}
-              <strong>Start Empty Workspace</strong>, restore starter records while keeping your
-              additions, or reset everything back to the starter baseline. Every action writes an
-              audit log entry.
+              Archive non-directory community records while retaining verified blood banks and
+              hospitals, restore the verified directory snapshot, or reset cached records. Every
+              action writes an audit log entry.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn--secondary" onClick={() => setConfirmMode('empty')}>
-                Clear Sample Data (Start Empty)
+                Archive Community Records
               </button>
               <button type="button" className="btn btn--secondary" onClick={() => setConfirmMode('restore')}>
-                <RefreshCw size={16} /> Restore Starter Records
+                <RefreshCw size={16} /> Restore Directory Snapshot
               </button>
               <button type="button" className="btn btn--danger" onClick={() => setConfirmMode('reset')}>
-                <RotateCcw size={16} /> Reset to Baseline
+                <RotateCcw size={16} /> Reset Platform Cache
               </button>
             </div>
           </div>
@@ -482,23 +578,23 @@ export function AdminDashboard() {
         open={confirmMode === 'restore' || confirmMode === 'reset' || confirmMode === 'empty'}
         title={
           confirmMode === 'empty'
-            ? 'Start With an Empty Workspace?'
+            ? 'Archive Community Records?'
             : confirmMode === 'reset'
-            ? 'Reset Workspace to Baseline?'
-            : 'Restore Starter Records?'
+            ? 'Reset Platform Cache?'
+            : 'Restore Directory Snapshot?'
         }
         message={
           confirmMode === 'empty'
-            ? 'This removes all sample donors, patients, requests, donations, and stories so you can add live data from scratch (verified hospitals, blood banks, FAQs, and articles remain). An audit log entry will be recorded.'
+            ? 'This removes community donor, patient, request, donation, and story entries while preserving verified hospitals, blood banks, FAQs, and articles. An audit log entry will be recorded.'
             : confirmMode === 'reset'
-            ? 'This will replace all locally modified records with the clean 150-record starter baseline and write an audit log entry.'
-            : 'This will restore the 150 canonical starter records while keeping newly registered/created items, and write an audit log entry.'
+            ? 'This will restore all collections back to the verified baseline snapshot and write an audit log entry.'
+            : 'This will restore the verified directory and registry snapshot while keeping newly added items, and write an audit log entry.'
         }
         confirmLabel={
           confirmMode === 'empty'
-            ? 'Confirm Empty Workspace'
+            ? 'Confirm Archive'
             : confirmMode === 'reset'
-            ? 'Confirm Full Reset'
+            ? 'Confirm Reset'
             : 'Confirm Restore'
         }
         tone={confirmMode === 'reset' || confirmMode === 'empty' ? 'danger' : 'primary'}

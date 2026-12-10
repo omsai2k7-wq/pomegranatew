@@ -7,6 +7,8 @@ import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from '../components
 import { DataTable } from '../components/DataTable.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { REQUEST_STATUSES } from '../utils/constants.js';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
+import { HeartbeatPulse } from '../components/background/index.jsx';
 
 export function EmergencyAssistancePage() {
   const { store } = useStore();
@@ -28,15 +30,19 @@ export function EmergencyAssistancePage() {
 
   return (
     <div>
-      <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Calm Emergency Coordination</span>
-          <h1>Emergency Blood Assistance</h1>
-          <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            Submit a calm, tracked Emergency SOS request or monitor the anonymized Community
-            Emergency Board. Need rare blood like Bombay (hh)? Visit our{' '}
-            <Link to="/rare-network">Rare Blood Network</Link>.
-          </p>
+      <section className="page-banner bgfx-host">
+        <HeartbeatPulse />
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Calm Emergency Coordination</span>
+            <h1>Emergency Blood Assistance</h1>
+            <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
+              Submit a calm, tracked Emergency SOS request or monitor the anonymized Community
+              Emergency Board. Need rare blood like Bombay (hh)? Visit our{' '}
+              <Link to="/rare-network">Rare Blood Network</Link>.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 

@@ -1,16 +1,20 @@
 import React from 'react';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function PrivacyPolicyPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Trust &amp; Data Protection</span>
-          <h1>Privacy Policy</h1>
-          <p className="text-muted" style={{ marginBottom: 0 }}>
-            How Pomegranate minimizes personal exposure and enforces consent-first contact sharing.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Trust &amp; Data Protection</span>
+            <h1>Privacy Policy</h1>
+            <p className="text-muted" style={{ marginBottom: 0 }}>
+              How Pomegranate minimizes personal exposure and enforces consent-first contact sharing.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 
@@ -28,12 +32,11 @@ export function PrivacyPolicyPage() {
               The Community Emergency Board publishes only Request ID, blood group, city, urgency,
               units required, and coordination status. Patient names and clinical notes are excluded.
             </p>
-            <h3>3. Local Workspace Storage &amp; Passwords</h3>
+            <h3>3. Data Storage, Session Security &amp; Credentials</h3>
             <p>
-              When operating offline or without Firebase cloud configuration, workspace data persists
-              locally inside your browser’s <code>localStorage</code> under key{' '}
-              <code>pomegranate:v2</code>. Passwords are stored exclusively as salted hashes and are
-              never exposed in user profiles or public listings.
+              Account profiles, active coordination requests, and notification preferences are
+              stored securely using salted cryptographic password hashing. Passwords and private
+              credentials are never exposed in user profiles, public boards, or coordination exports.
             </p>
             <h3>4. Approximate Location Only</h3>
             <p style={{ marginBottom: 0 }}>

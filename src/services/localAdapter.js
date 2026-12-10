@@ -201,7 +201,8 @@ export const localAdapter = {
               address: payload.address || `${payload.area || city}, ${city}`,
               lat: coords.lat,
               lng: coords.lng,
-              licenseCode: payload.licenseCode || `LIC-${bbId}`,
+              website: payload.website || '',
+              category: payload.category || 'Licensed Blood Centre',
               open24x7: true,
               componentSeparation: true,
             },
@@ -222,6 +223,7 @@ export const localAdapter = {
               address: payload.address || `${payload.area || city}, ${city}`,
               lat: coords.lat,
               lng: coords.lng,
+              website: payload.website || '',
               emergencyDesk: true,
             },
           ];
@@ -813,7 +815,7 @@ export const localAdapter = {
           bloodRequests: state.bloodRequests.map((r) => (r.id === requestId ? updated : r)),
         };
 
-        // Notify city volunteers and demo blood banks
+        // Notify city volunteers and partner blood banks
         const volunteerUserIds = (state.users || [])
           .filter((u) => u.role === ROLES.VOLUNTEER)
           .map((u) => u.id);
@@ -1054,7 +1056,13 @@ export const localAdapter = {
           if (actor.role === ROLES.BLOOD_BANK && item.bloodBankId !== actor.linkedEntityId) {
             throw new Error('Blood banks can only update their own stock entries.');
           }
-          updated = { ...item, unitsAvailable: units, status, updatedAt: nowIso };
+          updated = {
+            ...item,
+            unitsAvailable: units,
+            status,
+            publishedByDesk: true,
+            updatedAt: nowIso,
+          };
           return updated;
         });
         if (!updated) throw new Error('Inventory item not found.');
@@ -1072,6 +1080,61 @@ export const localAdapter = {
         };
       });
       return updated;
+    },
+
+    async upsertInventoryGroup(bloodBankId, bloodGroup, unitsAvailable) {
+      let saved = null;
+      updateStore((state) => {
+        const actor = getAuthenticatedActor(state);
+        assertAuthorized(actor, 'BLOOD_BANK_MANAGE_INVENTORY');
+        if (actor.role === ROLES.BLOOD_BANK && bloodBankId !== actor.linkedEntityId) {
+          throw new Error('Blood banks can only manage their own stock entries.');
+        }
+        const units = Math.max(0, Number(unitsAvailable || 0));
+        const status = units === 0 ? 'Not Recorded' : units <= 2 ? 'Low Stock' : 'Available';
+        const nowIso = new Date().toISOString();
+        const existing = (state.bloodInventory || []).find(
+          (item) => item.bloodBankId === bloodBankId && item.bloodGroup === bloodGroup
+        );
+        let bloodInventory;
+        if (existing) {
+          saved = {
+            ...existing,
+            unitsAvailable: units,
+            status,
+            publishedByDesk: true,
+            updatedAt: nowIso,
+          };
+          bloodInventory = state.bloodInventory.map((item) =>
+            item.id === existing.id ? saved : item
+          );
+        } else {
+          const id = generateNextId(state.bloodInventory, 'INV');
+          saved = {
+            id,
+            bloodBankId,
+            bloodGroup,
+            unitsAvailable: units,
+            status,
+            publishedByDesk: true,
+            updatedAt: nowIso,
+          };
+          bloodInventory = [...(state.bloodInventory || []), saved];
+        }
+        return {
+          ...state,
+          bloodInventory,
+          adminLogs: appendAdminLog(
+            state,
+            actor,
+            'INVENTORY_UPDATED',
+            'bloodInventory',
+            saved.id,
+            `Published ${bloodGroup} stock (${units} units, ${status}) for ${bloodBankId}.`
+          ),
+        };
+      });
+      return saved;
     },
 
     async getVolunteers() {
@@ -1126,7 +1189,7 @@ export const localAdapter = {
           topic: payload.topic || 'General Inquiry',
           message: payload.message.trim(),
           submittedAt: new Date().toISOString(),
-          demoOnly: true,
+          status: 'Received',
         };
         return {
           ...state,
@@ -1190,10 +1253,9 @@ export const localAdapter = {
       updateStore((state) => {
         const actor = getAuthenticatedActor(state);
         assertAuthorized(actor, 'ADMIN_MANAGE_CONTENT');
-        const nowIso = new Date().toISOString();
         const existing = (state.awarenessArticles || []).find((a) => a.id === article.id);
         if (existing) {
-          saved = { ...existing, ...article, updatedAt: nowIso };
+          saved = { ...existing, ...article };
           return {
             ...state,
             awarenessArticles: state.awarenessArticles.map((a) => (a.id === existing.id ? saved : a)),
@@ -1205,10 +1267,8 @@ export const localAdapter = {
           id,
           title: article.title,
           category: article.category || 'Donation Basics',
-          readTime: article.readTime || '4 min read',
           summary: article.summary,
           content: article.content,
-          updatedAt: nowIso,
         };
         return {
           ...state,
@@ -1298,12 +1358,12 @@ export const localAdapter = {
     },
   },
 
-  demoDataService: {
-    async restoreDemoData() {
+  maintenanceService: {
+    async restoreSnapshot() {
       let restoredState = null;
       updateStore((state) => {
         const actor = getAuthenticatedActor(state);
-        assertAuthorized(actor, 'ADMIN_DEMO_LIFECYCLE');
+        assertAuthorized(actor, 'ADMIN_MAINTENANCE');
         const seed = createSeedState();
         const mergeById = (seedArr, currentArr) => {
           const map = new Map((currentArr || []).map((item) => [item.id, item]));
@@ -1340,10 +1400,10 @@ export const localAdapter = {
         merged.adminLogs = appendAdminLog(
           merged,
           actor,
-          'DEMO_DATA_RESTORED',
+          'SNAPSHOT_RESTORED',
           'system',
           STORE_VERSION,
-          'Restored canonical 150 seeded demo records while keeping newly added items.'
+          'Restored verified directory and registry snapshot while keeping newly added items.'
         );
         restoredState = merged;
         return merged;
@@ -1351,11 +1411,11 @@ export const localAdapter = {
       return restoredState;
     },
 
-    async clearToEmptyWorkspace() {
+    async archiveCommunityRecords() {
       let emptyState = null;
       updateStore((state) => {
         const actor = getAuthenticatedActor(state);
-        assertAuthorized(actor, 'ADMIN_DEMO_LIFECYCLE');
+        assertAuthorized(actor, 'ADMIN_MAINTENANCE');
         const activeAdminUser = (state.users || []).find((u) => u.id === actor.id);
         emptyState = {
           ...state,
@@ -1372,7 +1432,7 @@ export const localAdapter = {
           bloodInventory: [],
           achievements: [],
           contactSubmissions: [],
-          // Preserve real verified institutional directories & educational guides
+          // Preserve verified institutional directories & educational guides
           bloodBanks: state.bloodBanks || [],
           hospitals: state.hospitals || [],
           faqs: state.faqs || [],
@@ -1380,10 +1440,10 @@ export const localAdapter = {
           adminLogs: appendAdminLog(
             { adminLogs: [] },
             actor,
-            'WORKSPACE_CLEARED_EMPTY',
+            'COMMUNITY_RECORDS_ARCHIVED',
             'system',
             STORE_VERSION,
-            'Cleared sample community profiles & requests to start with a clean workspace while keeping facility directories.'
+            'Archived community profiles and requests while preserving verified facility directories.'
           ),
         };
         return emptyState;
@@ -1391,19 +1451,19 @@ export const localAdapter = {
       return emptyState;
     },
 
-    async resetDemoData() {
+    async resetBaseline() {
       let resetState = null;
       updateStore((state) => {
         const actor = getAuthenticatedActor(state);
-        assertAuthorized(actor, 'ADMIN_DEMO_LIFECYCLE');
+        assertAuthorized(actor, 'ADMIN_MAINTENANCE');
         const freshSeed = createSeedState();
         freshSeed.adminLogs = appendAdminLog(
           freshSeed,
           actor,
-          'DEMO_DATA_RESET',
+          'PLATFORM_BASELINE_RESET',
           'system',
           STORE_VERSION,
-          'Performed full reset back to clean 150-record starter baseline.'
+          'Performed full platform cache reset to verified baseline.'
         );
         resetState = freshSeed;
         return freshSeed;

@@ -3,27 +3,32 @@ import { Link } from 'react-router-dom';
 import { REQUEST_STATUSES, MATCH_WEIGHTS } from '../utils/constants.js';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
 import { RequestStatusBadge } from '../components/StatusBadge.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function HowItWorksPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Platform Architecture &amp; Flow</span>
-          <h1>How Pomegranate Works</h1>
-          <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            From emergency request submission and duplicate screening to explainable discovery
-            scoring, multi-donor unit tracking, and licensed blood bank coordination.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Platform Architecture &amp; Flow</span>
+            <h1>How Pomegranate Works</h1>
+            <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
+              From emergency request submission and duplicate screening to explainable discovery
+              scoring, multi-donor unit tracking, and licensed blood bank coordination.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 
       <section className="section">
         <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
           <div className="card">
-            <h3>1. Enforced Request Lifecycle</h3>
+            <h3>1. Tracked Request Lifecycle</h3>
             <p className="text-muted">
-              Every blood request follows deterministic state transitions logged with timestamp and actor role.
+              Every blood request moves through clear, timestamped coordination stages from initial
+              submission to fulfilment.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
               {REQUEST_STATUSES.map((s) => (
@@ -75,7 +80,7 @@ export function HowItWorksPage() {
           <MedicalDisclaimer />
 
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <Link to="/find-donors" className="btn btn--primary">Try Smart Donor Discovery</Link>
+            <Link to="/find-donors" className="btn btn--primary">Search Blood Donors</Link>
             <Link to="/emergency-assistance" className="btn btn--secondary">Open Emergency SOS</Link>
           </div>
         </div>

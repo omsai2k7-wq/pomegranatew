@@ -1,7 +1,7 @@
 /**
- * Synchronous deterministic salted hash helper so demo mode never stores
- * plain-text passwords in localStorage while working identically in browsers
- * and Node verification scripts.
+ * Synchronous deterministic salted hash helper so plain-text passwords
+ * are never persisted in local storage while remaining compatible with
+ * browser and Node verification environments.
  */
 export function hashPasswordSync(password, salt = 'pomegranate-v1-salt') {
   const input = `${salt}::${String(password || '')}`;

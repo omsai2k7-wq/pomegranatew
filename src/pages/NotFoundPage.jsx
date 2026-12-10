@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home, Search } from 'lucide-react';
-import { PomegranateMark } from '../components/BrandLogo.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function NotFoundPage() {
   return (
@@ -9,7 +9,7 @@ export function NotFoundPage() {
       <div className="container" style={{ maxWidth: 620, textAlign: 'center' }}>
         <div className="card card--blush" style={{ padding: '3rem 1.5rem' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
-            <PomegranateMark size={56} />
+            <PomegranatePhoto variant="section" alt="Split-open pomegranate illustration for missing page" />
           </div>
           <span className="badge badge--blood mono">404 · Route Not Found</span>
           <h1 style={{ marginTop: '0.75rem' }}>We couldn’t find that page</h1>

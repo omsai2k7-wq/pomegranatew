@@ -1,5 +1,6 @@
 import React from 'react';
-import { Building2, Hospital, Users, Compass, AlertCircle } from 'lucide-react';
+import { Building2, Hospital, Users, Compass } from 'lucide-react';
+import { PomegranatePhoto } from './PomegranatePhoto.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { requestService } from '../services/index.js';
 
@@ -22,13 +23,12 @@ export function BackupAssistancePanel({
   );
   const hospitalsToShow = cityHospitals.length > 0 ? cityHospitals : (store.hospitals || []).slice(0, 3);
 
-  const getStockForBank = (bankId) => {
-    if (!bloodGroup || bloodGroup === 'All') {
-      return (store.bloodInventory || []).filter((i) => i.bloodBankId === bankId);
-    }
-    return (store.bloodInventory || []).filter(
-      (i) => i.bloodBankId === bankId && i.bloodGroup === bloodGroup
+  const getPublishedStockForBank = (bankId) => {
+    const published = (store.bloodInventory || []).filter(
+      (i) => i.bloodBankId === bankId && i.publishedByDesk && i.unitsAvailable > 0
     );
+    if (!bloodGroup || bloodGroup === 'All') return published;
+    return published.filter((i) => i.bloodGroup === bloodGroup);
   };
 
   const handleTriggerBackup = async (actionType, label) => {
@@ -54,7 +54,7 @@ export function BackupAssistancePanel({
     <div className="card card--soft" style={{ marginTop: '1rem' }}>
       {showEmptyHeading && (
         <div className="alert alert--warning" style={{ marginBottom: '1rem' }}>
-          <AlertCircle size={18} className="alert__icon" />
+          <PomegranatePhoto variant="spot" alt="" />
           <div>
             <strong>No Ready Donor Found for Current Filters</strong>
             <div style={{ marginTop: 2 }}>
@@ -94,11 +94,18 @@ export function BackupAssistancePanel({
               <Building2 size={18} color="#B51F36" />
               <strong>Nearby Blood Banks</strong>
             </div>
-            <span className="badge badge--neutral">Confirm Live Stock Directly</span>
+            <a
+              href="https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/stockAvailability.cnt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="badge badge--neutral"
+            >
+              Live Stock on e-RaktKosh ↗
+            </a>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {banksToShow.slice(0, 3).map((bank) => {
-              const inv = getStockForBank(bank.id);
+              const inv = getPublishedStockForBank(bank.id);
               return (
                 <div
                   key={bank.id}
@@ -110,23 +117,18 @@ export function BackupAssistancePanel({
                 >
                   <div style={{ fontWeight: 700 }}>{bank.name}</div>
                   <div className="text-muted">
-                    {bank.area}, {bank.city} · {bank.open24x7 ? '24x7 Desk' : 'Day Hours'}
+                    {bank.area}, {bank.city} · {bank.open24x7 ? '24x7 Desk' : 'Day Hours'} ·{' '}
+                    <a href={`tel:${bank.phone.replace(/[^\d+]/g, '')}`}>{bank.phone}</a>
                   </div>
-                  <div style={{ marginTop: 4 }}>
-                    {inv.length > 0 && inv.some((item) => item.unitsAvailable > 0) ? (
-                      inv
-                        .filter((item) => item.unitsAvailable > 0)
-                        .map((item) => (
-                          <span key={item.id} className="badge badge--fulfilled" style={{ marginRight: 6 }}>
-                            Recorded: {item.bloodGroup} ({item.unitsAvailable} units · confirm live)
-                          </span>
-                        ))
-                    ) : (
-                      <span className="badge badge--neutral">
-                        No recorded stock for {bloodGroup && bloodGroup !== 'All' ? bloodGroup : 'filter'} — call centre directly
-                      </span>
-                    )}
-                  </div>
+                  {inv.length > 0 && (
+                    <div style={{ marginTop: 4 }}>
+                      {inv.map((item) => (
+                        <span key={item.id} className="badge badge--fulfilled" style={{ marginRight: 6 }}>
+                          {item.bloodGroup}: {item.unitsAvailable} units
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -153,7 +155,8 @@ export function BackupAssistancePanel({
               >
                 <div style={{ fontWeight: 700 }}>{h.name}</div>
                 <div className="text-muted">
-                  {h.area}, {h.city}
+                  {h.area}, {h.city} ·{' '}
+                  <a href={`tel:${h.phone.replace(/[^\d+]/g, '')}`}>{h.phone}</a>
                 </div>
                 <div className="text-muted" style={{ fontSize: '0.78rem' }}>
                   {h.address}

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function FaqsPage() {
   const { store } = useStore();
@@ -27,13 +28,16 @@ export function FaqsPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Help &amp; Guidance</span>
-          <h1>Frequently Asked Questions</h1>
-          <p className="text-muted" style={{ maxWidth: '62ch', marginBottom: 0 }}>
-            Answers about Pomegranate’s Discovery Score, donor privacy, rare Bombay (hh) safety
-            guards, emergency workflows, and data storage.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Help &amp; Guidance</span>
+            <h1>Frequently Asked Questions</h1>
+            <p className="text-muted" style={{ maxWidth: '62ch', marginBottom: 0 }}>
+              Answers about Pomegranate’s Discovery Score, donor privacy, rare Bombay (hh) safety
+              guards, emergency workflows, and data storage.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 

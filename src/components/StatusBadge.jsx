@@ -28,7 +28,3 @@ export function UrgencyBadge({ urgency }) {
 export function BloodGroupBadge({ bloodGroup }) {
   return <span className="badge badge--blood">{bloodGroup}</span>;
 }
-
-export function DemoBadge({ label = 'Demo Data' }) {
-  return <span className="badge badge--demo">{label}</span>;
-}

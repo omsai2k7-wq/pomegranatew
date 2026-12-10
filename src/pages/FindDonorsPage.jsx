@@ -3,6 +3,7 @@ import { SmartMatchingPanel } from '../components/SmartMatchingPanel.jsx';
 import { LoadingState } from '../components/EmptyState.jsx';
 import { useStore } from '../context/StoreContext.jsx';
 import { CITIES } from '../utils/constants.js';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 const NetworkMap = lazy(() =>
   import('../components/NetworkMap.jsx').then((m) => ({ default: m.NetworkMap }))
@@ -37,13 +38,16 @@ export function FindDonorsPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Smart Donor Discovery</span>
-          <h1>Find Blood Donors</h1>
-          <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            Search consented, rested community donors ranked by an explainable Discovery Score.
-            Phone numbers and emails remain masked until a donor explicitly accepts your request.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Smart Donor Discovery</span>
+            <h1>Find Blood Donors</h1>
+            <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
+              Search consented, rested community donors ranked by an explainable Discovery Score.
+              Phone numbers and emails remain masked until a donor explicitly accepts your request.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 

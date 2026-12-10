@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
-import { Hospital } from 'lucide-react';
+import { Globe, Hospital, Mail, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
 import { CITIES } from '../utils/constants.js';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
 import { LoadingState } from '../components/EmptyState.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 const NetworkMap = lazy(() =>
   import('../components/NetworkMap.jsx').then((m) => ({ default: m.NetworkMap }))
@@ -28,7 +29,7 @@ export function HospitalsPage() {
     lat: h.lat,
     lng: h.lng,
     title: h.name,
-    subtitle: `${h.area}, ${h.city}`,
+    subtitle: `${h.area}, ${h.city} · ${h.phone}`,
     kind: 'hospital',
   }));
 
@@ -41,10 +42,14 @@ export function HospitalsPage() {
               <span className="section-kicker">Hospital Coordination Network</span>
               <h1>Hospitals Directory</h1>
             </div>
-            <span className="badge badge--fulfilled">6-City Network</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span className="badge badge--fulfilled">6-City Network</span>
+              <PomegranatePhoto variant="spot" alt="" />
+            </div>
           </div>
           <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            Major partner hospitals across Bengaluru, Chennai, Hyderabad, Mumbai, Pune, and New Delhi.
+            Verified partner hospitals across Bengaluru, Chennai, Hyderabad, Mumbai, Pune, and New Delhi
+            with direct emergency desk phone numbers, emails, and websites.
           </p>
         </div>
       </section>
@@ -85,12 +90,35 @@ export function HospitalsPage() {
                     <Hospital size={18} color="#2563EB" />
                     <h3 className="card__title">{h.name}</h3>
                   </div>
-                  <span className="badge badge--fulfilled">Coordination Desk</span>
+                  <span className="badge badge--fulfilled">
+                    {h.emergencyDesk ? '24x7 Emergency Desk' : 'Coordination Desk'}
+                  </span>
                 </div>
-                <div className="text-muted" style={{ fontSize: '0.88rem' }}>{h.address}</div>
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.6rem', fontSize: '0.8rem' }}>
+                <div className="text-muted" style={{ fontSize: '0.88rem', marginBottom: '0.55rem' }}>
+                  {h.address}
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.65rem', fontSize: '0.8rem' }}>
                   <span className="badge badge--neutral">{h.city} · {h.area}</span>
-                  <span className="mono text-muted">{h.id} · {h.phone}</span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.82rem', alignItems: 'center' }}>
+                  <a href={`tel:${h.phone.replace(/[^\d+]/g, '')}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                    <Phone size={13} /> {h.phone}
+                  </a>
+                  {h.email && (
+                    <a href={`mailto:${h.email}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--color-muted)' }}>
+                      <Mail size={13} /> {h.email}
+                    </a>
+                  )}
+                  {h.website && (
+                    <a
+                      href={h.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--color-primary-dark)' }}
+                    >
+                      <Globe size={13} /> Website
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

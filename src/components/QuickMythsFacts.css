@@ -1,0 +1,124 @@
+.quick-myths {
+  min-width: 0;
+}
+
+.quick-myths__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.quick-myths__note {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.quick-myths__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.quick-myths__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.quick-myths__card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #FFF9F5;
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.quick-myths__card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-myths__myth {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.quick-myths__tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: var(--radius-full);
+  padding: 0.12rem 0.48rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.quick-myths__tag--myth {
+  color: #B51F36;
+  background: #F8E6E8;
+}
+
+.quick-myths__tag--fact {
+  color: #477A55;
+  background: #E8F2E9;
+}
+
+.quick-myths__fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0 1rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.quick-myths__fact[hidden] {
+  display: none;
+}
+
+.quick-myths__fact p {
+  min-width: 0;
+  margin: 0;
+}
+
+.quick-myths__note {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .quick-myths__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .quick-myths__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-myths__card {
+    transition: none;
+  }
+
+  .quick-myths__card:hover {
+    transform: none;
+  }
+}

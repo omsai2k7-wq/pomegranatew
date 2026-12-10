@@ -4,7 +4,6 @@ import { AlertCircle, CheckCircle2, Send } from 'lucide-react';
 import {
   ALL_BLOOD_GROUPS_WITH_RARE,
   CITIES,
-  DEMO_PASSWORD,
   ROLES,
   URGENCY_LEVELS,
 } from '../utils/constants.js';
@@ -12,13 +11,14 @@ import { useStore } from '../context/StoreContext.jsx';
 import { requestService } from '../services/index.js';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
 import { Emergency112Notice } from './MedicalDisclaimer.jsx';
+import { HeartbeatPulse } from './background/index.jsx';
 
 export function EmergencySosForm({
   isEmergencySos = true,
   onCreated = null,
   compact = false,
 }) {
-  const { store, currentUser, login, addToast } = useStore();
+  const { store, currentUser, addToast } = useStore();
   const defaultRequiredBy = new Date(Date.now() + 48 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 16);
@@ -109,13 +109,9 @@ export function EmergencySosForm({
     await executeCreate();
   };
 
-  const handleQuickPatientSignIn = async () => {
-    await login('patient@pomegranate.demo', DEMO_PASSWORD);
-    addToast('Patient Workspace Active', 'Signed in as Meera Nair (patient@pomegranate.demo).');
-  };
-
   return (
-    <div className="card">
+    <div className={`card ${isEmergencySos ? 'bgfx-host bgfx-host--form' : ''}`}>
+      {isEmergencySos && <HeartbeatPulse />}
       <div className="card__header">
         <div>
           <h3 className="card__title">
@@ -147,9 +143,9 @@ export function EmergencySosForm({
             <strong>Sign in as Patient / Requester or Hospital</strong> to create and track an SOS
             request in your dashboard.
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn--primary btn--sm" onClick={handleQuickPatientSignIn}>
-                Quick Patient Sign-In
-              </button>
+              <Link to="/login" className="btn btn--primary btn--sm">
+                Sign In
+              </Link>
               <Link to="/register" className="btn btn--secondary btn--sm">
                 Register Requester
               </Link>
@@ -160,7 +156,6 @@ export function EmergencySosForm({
 
       {createdReq && (
         <div className="alert alert--success" style={{ marginTop: '0.85rem' }}>
-          <CheckCircle2 size={18} className="alert__icon" />
           <div>
             <strong>Request {createdReq.id} Logged ({createdReq.status})</strong>
             <div>

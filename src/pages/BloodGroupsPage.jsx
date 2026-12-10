@@ -4,18 +4,22 @@ import { AlertOctagon } from 'lucide-react';
 import { BLOOD_GROUP_CARDS } from '../data/bloodGroupInfo.js';
 import { BloodGroupBadge } from '../components/StatusBadge.jsx';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function BloodGroupsPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Educational Reference</span>
-          <h1>Blood Groups &amp; Phenotype Guide</h1>
-          <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            Overview of ABO/Rh groups and the rare Bombay phenotype (hh). Preliminary discovery
-            information only—all clinical crossmatching is performed by licensed hospital labs.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Educational Reference</span>
+            <h1>Blood Groups &amp; Phenotype Guide</h1>
+            <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
+              Overview of ABO/Rh groups and the rare Bombay phenotype (hh). Preliminary discovery
+              information only—all clinical crossmatching is performed by licensed hospital labs.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 

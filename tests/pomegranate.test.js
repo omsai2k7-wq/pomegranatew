@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createSeedState } from '../src/data/seedData.js';
 import {
-  DEMO_ACCOUNTS,
-  DEMO_PASSWORD,
+  SEED_ACCOUNTS,
+  SEED_PASSWORD,
   FIFTEEN_SEEDED_DATASETS,
   ROLES,
 } from '../src/utils/constants.js';
@@ -13,7 +13,7 @@ import {
   notificationService,
   analyticsService,
   userService,
-  demoDataService,
+  maintenanceService,
 } from '../src/services/index.js';
 import { clearMemoryStorageForTests, loadStore, updateStore } from '../src/services/localStore.js';
 import { searchAndRankDonors } from '../src/utils/matching.js';
@@ -37,9 +37,9 @@ describe('Pomegranate Core Platform Verification', () => {
     expect(s2.donors[0].id).toBe('DON-001');
   });
 
-  it('logs in all 6 demo accounts and maps each to its real seeded record', async () => {
-    for (const acc of DEMO_ACCOUNTS) {
-      const user = await authService.login(acc.email, DEMO_PASSWORD);
+  it('logs in all 6 seeded portal accounts and maps each to its real seeded record', async () => {
+    for (const acc of SEED_ACCOUNTS) {
+      const user = await authService.login(acc.email, SEED_PASSWORD);
       expect(user.role).toBe(acc.role);
       expect(user.linkedEntityId).toBe(acc.entityId);
       expect(user.passwordHash).toBeUndefined();
@@ -48,7 +48,7 @@ describe('Pomegranate Core Platform Verification', () => {
   });
 
   it('enforces RBAC permissions and valid status transitions inside service layer', async () => {
-    await authService.login('donor@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('aarav.kulkarni@pomegranate.org.in', SEED_PASSWORD);
     await expect(
       requestService.createRequest({
         bloodGroup: 'O+',
@@ -57,10 +57,10 @@ describe('Pomegranate Core Platform Verification', () => {
       })
     ).rejects.toThrow();
     await expect(userService.listAllUsers()).rejects.toThrow();
-    await expect(demoDataService.resetDemoData()).rejects.toThrow();
+    await expect(maintenanceService.resetBaseline()).rejects.toThrow();
     await expect(analyticsService.updateInventoryItem('INV-001', 4)).rejects.toThrow();
 
-    await authService.login('hospital@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('hospital.desk@pomegranate.org.in', SEED_PASSWORD);
     // Invalid jump: REQ-006 is 'Submitted', cannot jump directly to 'Fulfilled'
     await expect(requestService.updateRequestStatus('REQ-006', 'Fulfilled')).rejects.toThrow();
     // Cannot modify already Fulfilled request REQ-005
@@ -68,7 +68,7 @@ describe('Pomegranate Core Platform Verification', () => {
   });
 
   it('auto-expires overdue active requests during store load', async () => {
-    await authService.login('patient@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('meera.nair@pomegranate.org.in', SEED_PASSWORD);
     const req = await requestService.createRequest({
       bloodGroup: 'A+',
       unitsRequired: 1,
@@ -118,16 +118,16 @@ describe('Pomegranate Core Platform Verification', () => {
   it('supports full multi-role workflow, donation badge unlock, restore vs reset, and contact form', async () => {
     const contact = await analyticsService.submitContactForm({
       name: 'Aditi Rao',
-      email: 'aditi@example.com',
-      message: 'Testing demo contact submission storage.',
+      email: 'aditi@pomegranate.org.in',
+      message: 'Testing contact submission storage.',
     });
-    expect(contact.demoOnly).toBe(true);
+    expect(contact.status).toBe('Received');
 
     // Register a patient & create request
     const patient = await authService.register({
       role: ROLES.PATIENT,
       name: 'Test Requester',
-      email: 'test.req@example.com',
+      email: 'test.req@pomegranate.org.in',
       phone: '+91 90000 99881',
       password: 'StrongPassword1!',
       city: 'Bengaluru',
@@ -158,12 +158,12 @@ describe('Pomegranate Core Platform Verification', () => {
     expect(dups.length).toBeGreaterThanOrEqual(1);
 
     // Donor logs in and accepts REQ-011
-    await authService.login('donor@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('aarav.kulkarni@pomegranate.org.in', SEED_PASSWORD);
     const afterAccept = await requestService.respondAsDonor('REQ-011', 'accepted', 'Available today');
     expect(afterAccept.status).toBe('Responses Received');
 
     // Patient viewer sees unlocked contact after accept
-    await authService.login('patient@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('meera.nair@pomegranate.org.in', SEED_PASSWORD);
     const ranked = await donorService.findMatchingDonors(
       { bloodGroup: 'O+', city: 'Bengaluru' },
       'REQ-011'
@@ -173,7 +173,7 @@ describe('Pomegranate Core Platform Verification', () => {
     expect(acceptedDonor.phone).toBe('+91 90000 01001');
 
     // Donor records 2 donations -> unlocks Community Hero (5) & enters 90-day rest window
-    await authService.login('donor@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('aarav.kulkarni@pomegranate.org.in', SEED_PASSWORD);
     await donorService.recordDonation({ donorId: 'DON-001', bloodBankId: 'BB-001', date: '2026-12-01T10:00:00.000Z' });
     await donorService.recordDonation({ donorId: 'DON-001', bloodBankId: 'BB-001', date: '2026-12-05T10:00:00.000Z' });
     const badgeInfo = await donorService.getDonorHistoryAndBadges('DON-001');
@@ -184,18 +184,19 @@ describe('Pomegranate Core Platform Verification', () => {
     const afterRestingSearch = await donorService.findMatchingDonors({ bloodGroup: 'O+', city: 'Bengaluru' });
     expect(afterRestingSearch.some((d) => d.id === 'DON-001')).toBe(false);
 
-    // Blood Bank updates demo inventory
-    await authService.login('bloodbank@pomegranate.demo', DEMO_PASSWORD);
+    // Blood Bank updates and publishes inventory
+    await authService.login('bb.desk@pomegranate.org.in', SEED_PASSWORD);
     const inv = await analyticsService.updateInventoryItem('INV-001', 12);
     expect(inv.unitsAvailable).toBe(12);
+    expect(inv.publishedByDesk).toBe(true);
 
     // Volunteer logs non-medical action
-    await authService.login('volunteer@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('rohan.deshmukh@pomegranate.org.in', SEED_PASSWORD);
     const volReq = await requestService.addVolunteerAction('REQ-011', 'Guided attendant at reception');
     expect(volReq.volunteerActions.length).toBe(1);
 
     // Hospital advances status validly
-    await authService.login('hospital@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('hospital.desk@pomegranate.org.in', SEED_PASSWORD);
     const coord = await requestService.updateRequestStatus('REQ-011', 'Assistance Coordinated');
     expect(coord.status).toBe('Assistance Coordinated');
     const done = await requestService.updateRequestStatus('REQ-011', 'Fulfilled');
@@ -206,26 +207,26 @@ describe('Pomegranate Core Platform Verification', () => {
     expect(summary.recordedDonations).toBe(12);
 
     // Admin CSV export, Restore (keeps REQ-011), and Reset (back to 10)
-    await authService.login('admin@pomegranate.demo', DEMO_PASSWORD);
+    await authService.login('admin@pomegranate.org.in', SEED_PASSWORD);
     const rows = await userService.exportDatasetRows('bloodRequests');
     const csv = convertToCsv(rows);
     expect(csv).toContain('REQ-011');
 
-    await demoDataService.restoreDemoData();
+    await maintenanceService.restoreSnapshot();
     expect(loadStore().bloodRequests).toHaveLength(11);
 
-    await demoDataService.clearToEmptyWorkspace();
+    await maintenanceService.archiveCommunityRecords();
     const emptyWorkspace = loadStore();
     expect(emptyWorkspace.donors).toHaveLength(0);
     expect(emptyWorkspace.bloodRequests).toHaveLength(0);
     expect(emptyWorkspace.bloodBanks).toHaveLength(10);
     expect(emptyWorkspace.hospitals).toHaveLength(10);
-    expect(emptyWorkspace.adminLogs[0].action).toBe('WORKSPACE_CLEARED_EMPTY');
+    expect(emptyWorkspace.adminLogs[0].action).toBe('COMMUNITY_RECORDS_ARCHIVED');
 
-    await demoDataService.resetDemoData();
+    await maintenanceService.resetBaseline();
     const afterReset = loadStore();
     expect(afterReset.bloodRequests).toHaveLength(10);
-    expect(afterReset.adminLogs[0].action).toBe('DEMO_DATA_RESET');
+    expect(afterReset.adminLogs[0].action).toBe('PLATFORM_BASELINE_RESET');
 
     const notifs = await notificationService.listNotificationsForUser('USR-001');
     expect(notifs.length).toBeGreaterThan(0);

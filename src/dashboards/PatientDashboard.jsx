@@ -26,12 +26,13 @@ export function PatientDashboard() {
   const [selectedReqId, setSelectedReqId] = useState(null);
   const [cancelTargetId, setCancelTargetId] = useState(null);
 
-  const myRequests = useMemo(() => {
-    const mine = (store.bloodRequests || []).filter(
-      (r) => r.patientId === currentUser?.linkedEntityId
-    );
-    return mine.length ? mine : (store.bloodRequests || []).slice(0, 2);
-  }, [store.bloodRequests, currentUser]);
+  const myRequests = useMemo(
+    () =>
+      (store.bloodRequests || []).filter(
+        (r) => r.patientId === currentUser?.linkedEntityId
+      ),
+    [store.bloodRequests, currentUser]
+  );
 
   const activeRequest =
     myRequests.find((r) => r.id === selectedReqId) || myRequests[0] || null;
@@ -243,6 +244,9 @@ export function PatientDashboard() {
                 <div key={bb.id} className="card card--soft" style={{ padding: '0.85rem' }}>
                   <strong>{bb.name}</strong>
                   <div className="text-muted" style={{ fontSize: '0.84rem' }}>{bb.address}</div>
+                  <div className="text-muted" style={{ fontSize: '0.8rem', marginTop: 3 }}>
+                    <a href={`tel:${bb.phone.replace(/[^\d+]/g, '')}`}>{bb.phone}</a> · {bb.email}
+                  </div>
                 </div>
               ))}
             </div>
@@ -257,6 +261,9 @@ export function PatientDashboard() {
                 <div key={h.id} className="card card--soft" style={{ padding: '0.85rem' }}>
                   <strong>{h.name}</strong>
                   <div className="text-muted" style={{ fontSize: '0.84rem' }}>{h.address}</div>
+                  <div className="text-muted" style={{ fontSize: '0.8rem', marginTop: 3 }}>
+                    <a href={`tel:${h.phone.replace(/[^\d+]/g, '')}`}>{h.phone}</a> · {h.email}
+                  </div>
                 </div>
               ))}
             </div>

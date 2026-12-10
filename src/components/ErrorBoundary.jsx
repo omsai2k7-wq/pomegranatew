@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
+import { PomegranatePhoto } from './PomegranatePhoto.jsx';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -28,13 +29,13 @@ export class ErrorBoundary extends React.Component {
       return (
         <div className="container section" style={{ maxWidth: 640 }}>
           <div className="card card--blush" role="alert">
-            <div className="empty-state__icon">
-              <AlertTriangle size={24} />
+            <div style={{ marginBottom: '0.75rem' }}>
+              <PomegranatePhoto variant="spot" alt="" />
             </div>
             <h2>Something went wrong</h2>
             <p className="text-muted">
-              Pomegranate encountered an unexpected error while rendering this view. Your demo store
-              in local storage remains safe.
+              Pomegranate encountered an unexpected error while rendering this view. Your saved
+              session and platform records remain safe.
             </p>
             <p className="mono" style={{ fontSize: '0.8rem', color: '#78172B' }}>
               {this.state.errorMessage}

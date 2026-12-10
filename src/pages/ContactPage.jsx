@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Send } from 'lucide-react';
 import { analyticsService } from '../services/index.js';
 import { useStore } from '../context/StoreContext.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function ContactPage() {
-  const { store, addToast } = useStore();
+  const { addToast } = useStore();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -42,12 +43,15 @@ export function ContactPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Reach Out</span>
-          <h1>Contact Us</h1>
-          <p className="text-muted" style={{ maxWidth: '62ch', marginBottom: 0 }}>
-            Send feedback, campus blood drive inquiries, hospital onboarding requests, or privacy questions.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Reach Out</span>
+            <h1>Contact Us</h1>
+            <p className="text-muted" style={{ maxWidth: '62ch', marginBottom: 0 }}>
+              Send feedback, campus blood drive inquiries, hospital onboarding requests, or privacy questions.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 
@@ -122,7 +126,9 @@ export function ContactPage() {
               {submitted && (
                 <div className="alert alert--success" style={{ marginTop: '1rem' }}>
                   <div>
-                    Inquiry <span className="mono">{submitted.id}</span> recorded in your workspace.
+                    Thank you, <strong>{submitted.name}</strong>. Reference ID{' '}
+                    <span className="mono">{submitted.id}</span> has been logged for our
+                    coordination team.
                   </div>
                 </div>
               )}
@@ -143,24 +149,6 @@ export function ContactPage() {
                   </span>
                 </div>
               </div>
-
-              {(store.contactSubmissions || []).length > 0 && (
-                <div className="card">
-                  <h3 className="card__title">Recent Inquiries ({store.contactSubmissions.length})</h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.75rem' }}>
-                    {store.contactSubmissions.slice(0, 4).map((msg) => (
-                      <div key={msg.id} className="card card--soft" style={{ padding: '0.75rem' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                          <span className="mono">{msg.id}</span> · {msg.topic}
-                        </div>
-                        <div className="text-muted" style={{ fontSize: '0.8rem' }}>
-                          {msg.name} ({msg.email})
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>

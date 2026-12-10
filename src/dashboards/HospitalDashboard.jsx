@@ -224,7 +224,13 @@ export function HospitalDashboard() {
           <p><strong>Hospital:</strong> {hospital.name}</p>
           <p><strong>ID:</strong> <span className="mono">{hospital.id}</span></p>
           <p><strong>Address:</strong> {hospital.address}</p>
-          <p style={{ marginBottom: 0 }}><strong>Coordinator Desk:</strong> {hospital.phone} · {hospital.email}</p>
+          <p><strong>Coordinator Desk:</strong> {hospital.phone} · {hospital.email}</p>
+          {hospital.website && (
+            <p style={{ marginBottom: 0 }}>
+              <strong>Website:</strong>{' '}
+              <a href={hospital.website} target="_blank" rel="noopener noreferrer">{hospital.website}</a>
+            </p>
+          )}
         </div>
       )}
     </DashboardLayout>

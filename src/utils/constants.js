@@ -1,8 +1,8 @@
 export const APP_NAME = 'Pomegranate';
 export const APP_TAGLINE = 'Every Drop Carries Hope.';
 export const APP_SUPPORTING_LINE = 'Connecting Donors. Saving Lives.';
-export const STORE_VERSION = 'pomegranate:v2';
-export const SESSION_KEY = 'pomegranate:session:v2';
+export const STORE_VERSION = 'pomegranate:v3';
+export const SESSION_KEY = 'pomegranate:session:v3';
 
 /**
  * Documented deterministic anchor date so all seeded relative dates remain
@@ -148,50 +148,50 @@ export const MEDICAL_DISCLAIMER =
 export const EMERGENCY_CALL_NOTICE =
   'In a life-threatening emergency, contact local emergency services immediately (India National Emergency Number: 112).';
 
-export const DEMO_PASSWORD = 'PomegranateDemo123!';
+export const SEED_PASSWORD = 'PomegranateCare#2026';
 
-export const DEMO_ACCOUNTS = [
+export const SEED_ACCOUNTS = [
   {
     role: ROLES.DONOR,
     label: 'Donor',
-    email: 'donor@pomegranate.demo',
+    email: 'aarav.kulkarni@pomegranate.org.in',
     entityId: 'DON-001',
-    summary: 'Aarav Kulkarni · O+ · Bengaluru (Ready Now)',
+    summary: 'Aarav Kulkarni · O+ · Bengaluru',
   },
   {
     role: ROLES.PATIENT,
     label: 'Patient / Requester',
-    email: 'patient@pomegranate.demo',
+    email: 'meera.nair@pomegranate.org.in',
     entityId: 'PAT-001',
-    summary: 'Meera Nair · Tracks active requests & donor matches',
+    summary: 'Meera Nair · Active requests & matches',
   },
   {
     role: ROLES.BLOOD_BANK,
     label: 'Blood Bank',
-    email: 'bloodbank@pomegranate.demo',
+    email: 'bb.desk@pomegranate.org.in',
     entityId: 'BB-001',
     summary: 'Karnataka Red Cross Blood Bank (IRCS) · Bengaluru',
   },
   {
     role: ROLES.HOSPITAL,
     label: 'Hospital / Coordinator',
-    email: 'hospital@pomegranate.demo',
+    email: 'hospital.desk@pomegranate.org.in',
     entityId: 'HOS-001',
     summary: 'Manipal Hospital (Old Airport Road) · Desk Coordinator',
   },
   {
     role: ROLES.VOLUNTEER,
     label: 'Volunteer',
-    email: 'volunteer@pomegranate.demo',
+    email: 'rohan.deshmukh@pomegranate.org.in',
     entityId: 'VOL-001',
     summary: 'Rohan Deshmukh · Community Logistics & Outreach',
   },
   {
     role: ROLES.ADMIN,
     label: 'Admin',
-    email: 'admin@pomegranate.demo',
+    email: 'admin@pomegranate.org.in',
     entityId: 'ADM-001',
-    summary: 'Platform Governance, Exports & Workspace Tools',
+    summary: 'Platform Governance, Exports & Audit Tools',
   },
 ];
 

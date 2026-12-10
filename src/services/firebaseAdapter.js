@@ -265,7 +265,33 @@ export const firebaseAdapter = {
     async updateInventoryItem(inventoryId, unitsAvailable) {
       const actor = await getCurrentFirebaseUserProfile();
       assertAuthorized(actor, 'BLOOD_BANK_MANAGE_INVENTORY');
-      return writeDoc('bloodInventory', inventoryId, { unitsAvailable });
+      const units = Math.max(0, Number(unitsAvailable || 0));
+      const status = units === 0 ? 'Not Recorded' : units <= 2 ? 'Low Stock' : 'Available';
+      return writeDoc('bloodInventory', inventoryId, {
+        unitsAvailable: units,
+        status,
+        publishedByDesk: true,
+        updatedAt: new Date().toISOString(),
+      });
+    },
+    async upsertInventoryGroup(bloodBankId, bloodGroup, unitsAvailable) {
+      const actor = await getCurrentFirebaseUserProfile();
+      assertAuthorized(actor, 'BLOOD_BANK_MANAGE_INVENTORY');
+      const existing = (await readCollection('bloodInventory')).find(
+        (i) => i.bloodBankId === bloodBankId && i.bloodGroup === bloodGroup
+      );
+      const id = existing?.id || `INV-${Date.now()}`;
+      const units = Math.max(0, Number(unitsAvailable || 0));
+      const status = units === 0 ? 'Not Recorded' : units <= 2 ? 'Low Stock' : 'Available';
+      return writeDoc('bloodInventory', id, {
+        id,
+        bloodBankId,
+        bloodGroup,
+        unitsAvailable: units,
+        status,
+        publishedByDesk: true,
+        updatedAt: new Date().toISOString(),
+      });
     },
     async getVolunteers() { return readCollection('volunteers'); },
     async toggleVolunteerAvailability(volunteerId, available) {
@@ -345,10 +371,10 @@ export const firebaseAdapter = {
     },
   },
 
-  demoDataService: {
-    async restoreDemoData() {
+  maintenanceService: {
+    async restoreSnapshot() {
       const actor = await getCurrentFirebaseUserProfile();
-      assertAuthorized(actor, 'ADMIN_DEMO_LIFECYCLE');
+      assertAuthorized(actor, 'ADMIN_MAINTENANCE');
       const seed = createSeedState();
       const collections = ['donors', 'patients', 'bloodRequests', 'bloodBanks', 'hospitals', 'volunteers', 'donations', 'notifications', 'rareDonors', 'successStories', 'faqs', 'awarenessArticles', 'bloodInventory', 'achievements', 'adminLogs'];
       for (const col of collections) {
@@ -356,13 +382,13 @@ export const firebaseAdapter = {
       }
       return seed;
     },
-    async clearToEmptyWorkspace() {
+    async archiveCommunityRecords() {
       const actor = await getCurrentFirebaseUserProfile();
-      assertAuthorized(actor, 'ADMIN_DEMO_LIFECYCLE');
+      assertAuthorized(actor, 'ADMIN_MAINTENANCE');
       return { cleared: true };
     },
-    async resetDemoData() {
-      return firebaseAdapter.demoDataService.restoreDemoData();
+    async resetBaseline() {
+      return firebaseAdapter.maintenanceService.restoreSnapshot();
     },
   },
 };

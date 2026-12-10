@@ -1,8 +1,42 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, Sparkles, Shield } from 'lucide-react';
+import { LogIn, ShieldCheck, UserPlus, AlertTriangle, Building2, Hospital, Users, HeartHandshake } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, ROLE_DASHBOARD_PATHS } from '../utils/constants.js';
+import { ROLE_DASHBOARD_PATHS } from '../utils/constants.js';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
+
+const PORTAL_CAPABILITIES = [
+  {
+    icon: HeartHandshake,
+    title: 'Voluntary Donors',
+    desc: 'Manage availability, respond to matching requests with consent, log donations, and access your Digital Donor ID.',
+  },
+  {
+    icon: AlertTriangle,
+    title: 'Patients & Families',
+    desc: 'Submit Emergency SOS requests, track multi-donor commitments in real time, and reach backup centres.',
+  },
+  {
+    icon: Building2,
+    title: 'Blood Banks',
+    desc: 'Publish component availability updates and respond to urgent hospital backup escalations.',
+  },
+  {
+    icon: Hospital,
+    title: 'Hospital Coordinators',
+    desc: 'Run donor matching for ward requests, view consented donor contacts, and advance fulfilment stages.',
+  },
+  {
+    icon: Users,
+    title: 'Community Volunteers',
+    desc: 'Coordinate non-medical logistics, reception navigation, and regional awareness campaigns.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Protected Privacy',
+    desc: 'Salted credential hashing, consent-gated contact sharing, and role-scoped access across every hub.',
+  },
+];
 
 export function LoginPage() {
   const { login, addToast } = useStore();
@@ -10,7 +44,6 @@ export function LoginPage() {
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -38,13 +71,6 @@ export function LoginPage() {
     await performLogin(email, password);
   };
 
-  const handleFillRole = (acc) => {
-    setSelectedRole(acc.role);
-    setEmail(acc.email);
-    setPassword(DEMO_PASSWORD);
-    setError('');
-  };
-
   return (
     <section className="container">
       <div className="auth-page">
@@ -57,8 +83,7 @@ export function LoginPage() {
           </div>
 
           <p className="text-muted" style={{ fontSize: '0.9rem' }}>
-            Sign in with your registered email and password, or select a sample role on the right
-            to preview that portal immediately.
+            Sign in with your registered email and password to access your Pomegranate portal.
           </p>
 
           {error && (
@@ -74,7 +99,7 @@ export function LoginPage() {
                 id="login-email"
                 type="email"
                 className="form-control"
-                placeholder="name@example.com"
+                placeholder="you@domain.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -102,64 +127,48 @@ export function LoginPage() {
           </form>
 
           <p className="text-muted" style={{ fontSize: '0.86rem', marginTop: '1rem', marginBottom: 0 }}>
-            New community member? <Link to="/register">Create a Pomegranate account</Link>
+            New community member or partner centre?{' '}
+            <Link to="/register">Create a Pomegranate account</Link>
           </p>
         </div>
 
-        {/* Quick Role Access Panel */}
         <div className="card card--soft">
           <div className="card__header">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Sparkles size={18} color="#B51F36" />
-                <h2 className="card__title">Quick Role Access (6 Portals)</h2>
-              </div>
+              <span className="section-kicker">Dedicated Coordination Hubs</span>
+              <h2 className="card__title">Role-Based Pomegranate Access</h2>
               <p className="card__subtitle">
-                Choose any role below to auto-fill sample account credentials and inspect its dashboard.
+                Your registered account routes automatically to your role’s coordination portal.
               </p>
             </div>
+            <PomegranatePhoto variant="spot" alt="" />
           </div>
 
-          <div className="alert alert--info" style={{ marginBottom: '1rem' }}>
-            <Shield size={17} className="alert__icon" />
-            <div style={{ fontSize: '0.84rem' }}>
-              Sample Account Password: <code className="mono" style={{ fontWeight: 700 }}>{DEMO_PASSWORD}</code>
-            </div>
+          <div className="portal-info-grid">
+            {PORTAL_CAPABILITIES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="portal-info-item">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--color-primary-dark)' }}>
+                    <Icon size={15} />
+                    <strong style={{ fontSize: '0.88rem' }}>{item.title}</strong>
+                  </div>
+                  <span className="text-muted" style={{ fontSize: '0.78rem', lineHeight: 1.45 }}>
+                    {item.desc}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="demo-role-grid">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.role}
-                type="button"
-                className={`demo-role-btn ${selectedRole === acc.role ? 'demo-role-btn--active' : ''}`}
-                onClick={() => handleFillRole(acc)}
-              >
-                <strong style={{ fontSize: '0.9rem', color: 'var(--color-primary-dark)' }}>
-                  {acc.label}
-                </strong>
-                <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--color-text)' }}>
-                  {acc.email}
-                </span>
-                <span className="text-muted" style={{ fontSize: '0.73rem' }}>
-                  {acc.summary}
-                </span>
-              </button>
-            ))}
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', marginTop: '1.15rem' }}>
+            <Link to="/register" className="btn btn--primary btn--sm">
+              <UserPlus size={15} /> Register New Account
+            </Link>
+            <Link to="/emergency-assistance" className="btn btn--secondary btn--sm">
+              View Emergency Board
+            </Link>
           </div>
-
-          {selectedRole && (
-            <div style={{ marginTop: '1rem' }}>
-              <button
-                type="button"
-                className="btn btn--success btn--block"
-                disabled={submitting}
-                onClick={() => performLogin(email, password)}
-              >
-                Open Selected Portal ({selectedRole.replace('_', ' ')})
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </section>

@@ -21,7 +21,7 @@ import {
 } from './seedPart2.js';
 
 /**
- * Generates the complete, deterministic, idempotent Pomegranate demo store.
+ * Generates the complete, deterministic, idempotent Pomegranate initial store.
  * Every call returns a fresh deep structure anchored to ANCHOR_DATE with
  * exactly 10 records in each of the 15 domain datasets (150 total).
  */

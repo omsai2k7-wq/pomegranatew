@@ -359,12 +359,6 @@ textarea.form-control {
   border-color: #C2DFCA;
 }
 
-.badge--demo {
-  background: #FFF7ED;
-  color: #9A3412;
-  border-color: #FED7AA;
-}
-
 /* Alerts & Disclaimers */
 .alert {
   display: flex;
@@ -375,6 +369,11 @@ textarea.form-control {
   border: 1px solid var(--color-border);
   font-size: var(--text-sm);
   line-height: 1.5;
+  min-width: 0;
+}
+
+.alert > div {
+  min-width: 0;
 }
 
 .alert--info {
@@ -735,4 +734,129 @@ textarea.form-control {
 .tab-btn--active {
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
+}
+
+/* Provided Pomegranate Photograph Presentation */
+.pom-photo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.pom-photo-wrap--glow-blush::before,
+.pom-photo-wrap--glow-light::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, rgba(248, 230, 232, 0.92) 0%, rgba(248, 230, 232, 0.36) 52%, transparent 74%);
+}
+
+.pom-photo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 911 / 1133;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  filter: drop-shadow(0 12px 22px rgba(120, 23, 43, 0.16));
+}
+
+.pom-photo--hero {
+  height: clamp(260px, 34vw, 410px);
+  filter: drop-shadow(0 14px 26px rgba(120, 23, 43, 0.18));
+}
+
+.pom-photo--section {
+  height: clamp(220px, 24vw, 280px);
+}
+
+.pom-photo--cta {
+  height: clamp(220px, 22vw, 260px);
+}
+
+.pom-photo--banner {
+  height: clamp(110px, 14vw, 150px);
+}
+
+.pom-photo--spot {
+  height: 64px;
+  filter: drop-shadow(0 6px 12px rgba(120, 23, 43, 0.14));
+}
+
+.pom-photo--footer {
+  height: 82px;
+}
+
+.pom-photo--arils {
+  height: 112px;
+}
+
+.pom-photo--watermark {
+  height: 68px;
+  opacity: 0.94;
+}
+
+.pom-photo--float {
+  animation: pomGentleFloat 6s ease-in-out infinite;
+}
+
+@keyframes pomGentleFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pom-photo--float {
+    animation: none;
+  }
+}
+
+/* Dashboard Welcome Strip */
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #FFF9F5 0%, #F8E6E8 100%);
+  border: 1px solid var(--color-blush-strong);
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .pom-photo--hero {
+    height: clamp(220px, 60vw, 300px);
+  }
+  .pom-photo--section,
+  .pom-photo--cta {
+    height: 220px;
+  }
+  .pom-photo--banner {
+    height: 120px;
+  }
+  .dashboard-welcome {
+    padding: var(--space-3) var(--space-4);
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
 }

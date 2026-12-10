@@ -9,6 +9,7 @@ import {
 } from '../utils/constants.js';
 import { useStore } from '../context/StoreContext.jsx';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 const REGISTERABLE_ROLES = [
   { value: ROLES.DONOR, label: 'Voluntary Blood Donor' },
@@ -97,12 +98,17 @@ export function RegisterPage() {
     <section className="section">
       <div className="container" style={{ maxWidth: 820 }}>
         <div className="card">
-          <span className="section-kicker">Join Pomegranate</span>
-          <h1>Create Your Account</h1>
-          <p className="text-muted">
-            Create an account to access Smart Donor Matching, your Digital Donor ID with QR code,
-            and live emergency coordination tools.
-          </p>
+          <div className="pom-split-row" style={{ marginBottom: '0.75rem' }}>
+            <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+              <span className="section-kicker">Join Pomegranate</span>
+              <h1 style={{ marginBottom: '0.35rem' }}>Create Your Account</h1>
+              <p className="text-muted" style={{ marginBottom: 0 }}>
+                Create an account to access Smart Donor Matching, your Digital Donor ID with QR code,
+                and live emergency coordination tools.
+              </p>
+            </div>
+            <PomegranatePhoto variant="banner" alt="Pomegranate community donor network" />
+          </div>
 
           {submitError && (
             <div className="alert alert--danger" role="alert" style={{ marginBottom: '1rem' }}>

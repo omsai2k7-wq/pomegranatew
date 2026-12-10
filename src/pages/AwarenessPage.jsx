@@ -1,9 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, ExternalLink } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
 import { Modal } from '../components/Modal.jsx';
-import { formatDateShort } from '../utils/date.js';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
+import { QuickMythsFacts } from '../components/QuickMythsFacts.jsx';
+import { MYTHS_VS_FACTS } from '../data/awarenessArticles.js';
+
+const WIKIPEDIA_ARTICLES = {
+  'ART-001': 'Blood_donation',
+  'ART-002': 'Blood_type#Blood_group_systems',
+  'ART-003': 'Blood_donation#Eligibility',
+  'ART-004': 'Bombay_blood_group',
+  'ART-005': 'Blood_donation',
+  'ART-006': 'Blood_donation#After_donation',
+  'ART-007': 'Blood_bank',
+  'ART-008': 'Blood_donation',
+  'ART-009': 'Blood_transfusion#Blood_products',
+  'ART-010': 'Blood_donation#Eligibility',
+};
 
 export function AwarenessPage() {
   const { store } = useStore();
@@ -11,6 +26,8 @@ export function AwarenessPage() {
   const [selectedArticle, setSelectedArticle] = useState(null);
 
   const articles = store.awarenessArticles || [];
+  const mythFactsArticle = articles.find((article) => article.id === 'ART-005');
+  const mythFacts = mythFactsArticle?.mythFacts || MYTHS_VS_FACTS;
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(articles.map((a) => a.category)))],
     [articles]
@@ -27,14 +44,17 @@ export function AwarenessPage() {
   return (
     <div>
       <section className="page-banner">
-        <div className="container">
-          <span className="section-kicker">Health Education &amp; Myths vs Facts</span>
-          <h1>Awareness Centre</h1>
-          <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
-            General educational guides on safe voluntary blood donation, eligibility principles,
-            myths and facts, post-donation recovery, and rare blood groups. Always consult qualified
-            medical professionals for personal health advice.
-          </p>
+        <div className="container page-banner__flex">
+          <div>
+            <span className="section-kicker">Health Education &amp; Myths vs Facts</span>
+            <h1>Awareness Centre</h1>
+            <p className="text-muted" style={{ maxWidth: '64ch', marginBottom: 0 }}>
+              General educational guides on safe voluntary blood donation, eligibility principles,
+              myths and facts, post-donation recovery, and rare blood groups. Always consult qualified
+              medical professionals for personal health advice.
+            </p>
+          </div>
+          <PomegranatePhoto variant="banner" alt="" />
         </div>
       </section>
 
@@ -60,11 +80,8 @@ export function AwarenessPage() {
           <div className="grid-2">
             {visible.map((art) => (
               <article key={art.id} className="card card--interactive">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem' }}>
+                <div style={{ marginBottom: '0.6rem' }}>
                   <span className="badge badge--blood">{art.category}</span>
-                  <span className="text-muted" style={{ fontSize: '0.78rem' }}>
-                    {art.readTime} · {formatDateShort(art.updatedAt)}
-                  </span>
                 </div>
                 <h3>{art.title}</h3>
                 <p className="text-muted" style={{ fontSize: '0.9rem' }}>
@@ -81,27 +98,7 @@ export function AwarenessPage() {
             ))}
           </div>
 
-          <div className="card card--soft">
-            <h2 className="card__title" style={{ marginBottom: '0.75rem' }}>
-              Quick Myths vs Facts Check
-            </h2>
-            <div className="grid-3">
-              {[
-                { myth: 'Donation causes permanent weakness.', fact: 'Plasma recovers in 24–48 hours with hydration; red cells replenish over subsequent weeks.' },
-                { myth: 'Vegetarians cannot donate blood.', fact: 'Healthy vegetarians with adequate hemoglobin levels donate safely every day.' },
-                { myth: 'Bombay (hh) can receive O- blood.', fact: 'False and dangerous. Ordinary O carries H antigen; hh recipients require confirmed hh units.' },
-              ].map((item, i) => (
-                <div key={i} className="card" style={{ padding: '1rem' }}>
-                  <div style={{ color: '#B51F36', fontWeight: 700, fontSize: '0.84rem' }}>
-                    Myth: {item.myth}
-                  </div>
-                  <div style={{ color: '#335B3E', fontSize: '0.86rem', marginTop: '0.45rem' }}>
-                    <strong>Fact:</strong> {item.fact}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <QuickMythsFacts mythFacts={mythFacts} />
         </div>
       </section>
 
@@ -109,11 +106,7 @@ export function AwarenessPage() {
         open={Boolean(selectedArticle)}
         onClose={() => setSelectedArticle(null)}
         title={selectedArticle?.title || ''}
-        subtitle={
-          selectedArticle
-            ? `${selectedArticle.category} · ${selectedArticle.readTime}`
-            : ''
-        }
+        subtitle={selectedArticle?.category || ''}
         footer={
           <button
             type="button"
@@ -129,6 +122,26 @@ export function AwarenessPage() {
           <div>
             <strong>Consult a Physician:</strong> This article provides general education only.
             Always confirm eligibility and care steps with a qualified healthcare professional.
+          </div>
+        </div>
+        <div className="alert alert--info" style={{ marginTop: '0.75rem' }}>
+          <div>
+            <a
+              href={`https://en.wikipedia.org/wiki/${WIKIPEDIA_ARTICLES[selectedArticle?.id] || 'Blood_donation'}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: 'block', maxWidth: '100%', overflowWrap: 'anywhere' }}
+            >
+              Read more about {selectedArticle?.title} on Wikipedia
+              <ExternalLink
+                size={14}
+                aria-hidden="true"
+                style={{ display: 'inline', verticalAlign: 'text-bottom', marginLeft: '0.3rem' }}
+              />
+            </a>
+            <p style={{ margin: '0.35rem 0 0', fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+              Source: Wikipedia, the free encyclopedia.
+            </p>
           </div>
         </div>
       </Modal>

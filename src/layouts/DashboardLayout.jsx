@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, LogOut, Home, Search, AlertTriangle } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 import { NotificationBell } from '../components/NotificationBell.jsx';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
 import { useStore } from '../context/StoreContext.jsx';
@@ -141,6 +142,20 @@ export function DashboardLayout({
         </header>
 
         <main className="dashboard-content">
+          <div className="dashboard-welcome">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, color: 'var(--color-primary)' }}>
+                {ROLE_LABELS[currentUser?.role] || 'Coordination Portal'}
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--color-text)' }}>
+                Welcome back, {currentUser?.name}
+              </div>
+              <div className="text-muted" style={{ fontSize: '0.82rem' }}>
+                {currentUser?.city ? `Active hub · ${currentUser.city}` : 'Every Drop Carries Hope.'}
+              </div>
+            </div>
+            <PomegranatePhoto variant="spot" alt="" />
+          </div>
           {children}
           <div style={{ marginTop: '2.5rem' }}>
             <MedicalDisclaimer compact />

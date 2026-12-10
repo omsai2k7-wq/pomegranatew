@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createSeedState } from '../src/data/seedData.js';
 import {
-  DEMO_ACCOUNTS,
+  SEED_ACCOUNTS,
   FIFTEEN_SEEDED_DATASETS,
   REQUEST_STATUSES,
   ROLES,
@@ -70,8 +70,8 @@ for (const status of REQUEST_STATUSES) {
   assert.ok(presentStatuses.has(status), `Missing seeded request status "${status}"`);
 }
 
-// Verify all 6 demo accounts exist & map to valid entity records
-for (const acc of DEMO_ACCOUNTS) {
+// Verify all 6 seeded portal accounts exist & map to valid entity records
+for (const acc of SEED_ACCOUNTS) {
   const user = seed.users.find((u) => u.email === acc.email);
   assert.ok(user, `Missing seeded user for ${acc.email}`);
   assert.equal(user.role, acc.role);
@@ -82,4 +82,4 @@ for (const acc of DEMO_ACCOUNTS) {
   if (acc.role === ROLES.VOLUNTEER) assert.ok(seed.volunteers.some((v) => v.id === user.linkedEntityId));
 }
 
-console.log('✅ Verified all 15 datasets × 10 records = 150 records, unique IDs, valid foreign keys, logical dates, and all 6 demo accounts.');
+console.log('✅ Verified all 15 datasets × 10 records = 150 records, unique IDs, valid foreign keys, logical dates, and all 6 seeded role accounts.');

@@ -51,7 +51,7 @@ export function PublicLayout() {
       <header className="site-header">
         <div className="container site-header__inner">
           <Link to="/" aria-label="Pomegranate Home" onClick={() => setMobileOpen(false)}>
-            <BrandLogo size={38} />
+            <BrandLogo size={44} photoMark />
           </Link>
 
           <nav className="nav-links" aria-label="Primary navigation">
@@ -145,8 +145,8 @@ export function PublicLayout() {
         <div className="container">
           <div className="footer-grid">
             <div>
-              <BrandLogo light size={40} />
-              <p style={{ marginTop: '1rem', fontSize: '0.88rem', color: '#D7CED0', maxWidth: '34ch' }}>
+              <BrandLogo light size={60} photoMark />
+              <p style={{ margin: '1rem 0 0', fontSize: '0.88rem', color: '#D7CED0', maxWidth: '30ch' }}>
                 Connecting Donors. Saving Lives. Community-powered donor discovery and emergency
                 assistance coordination built with transparency and medical safety first.
               </p>
@@ -192,10 +192,11 @@ export function PublicLayout() {
           </div>
 
           <div className="footer-bottom">
-            <span>
-              &copy; {new Date().getFullYear()} Pomegranate · Every Drop Carries Hope. · Connecting Donors. Saving Lives.
-            </span>
+            <span>Every Drop Carries Hope. · Connecting Donors. Saving Lives.</span>
             <span>Verify live blood component availability directly with licensed blood centres.</span>
+            <span className="footer-bottom__copyright">
+              &copy; 2026 Pomegranate. All rights reserved.
+            </span>
           </div>
         </div>
       </footer>

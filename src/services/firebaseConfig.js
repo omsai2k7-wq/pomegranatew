@@ -1,6 +1,6 @@
 /**
  * Optional Firebase configuration detector.
- * Demo mode (localAdapter) is used automatically when env vars are absent.
+ * Falls back to local browser persistence when Firebase env vars are absent.
  */
 export function getFirebaseEnvConfig() {
   const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};

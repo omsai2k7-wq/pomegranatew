@@ -14,8 +14,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   flex-wrap: wrap;
+}
+
+.emergency-banner__inner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .emergency-banner a {
@@ -29,7 +34,7 @@
   position: sticky;
   top: 0;
   z-index: 500;
-  background: rgba(255, 249, 245, 0.94);
+  background: rgba(255, 249, 245, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -39,34 +44,57 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-block: 0.35rem;
 }
 
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   text-decoration: none;
   color: var(--color-text);
-  flex-shrink: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+.brand-link__photo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  filter: drop-shadow(0 3px 6px rgba(120, 23, 43, 0.14));
+}
+
+.brand-link__photo--light {
+  filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.42))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
 }
 
 .brand-link__text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-link__name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: 0.04em;
+  font-size: clamp(0.9rem, 2.8vw, 1.15rem);
+  letter-spacing: 0.03em;
   line-height: 1.1;
   color: var(--color-text);
+  overflow-wrap: anywhere;
 }
 
 .brand-link__tagline {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
   color: var(--color-muted);
   letter-spacing: 0.02em;
@@ -97,6 +125,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex-wrap: wrap;
   flex-shrink: 0;
 }
 
@@ -136,10 +165,11 @@
 
 @media (max-width: 540px) {
   .brand-link__tagline {
-    display: none;
+    display: block;
+    font-size: 0.58rem;
   }
   .brand-link__name {
-    font-size: 0.98rem;
+    font-size: 0.88rem;
   }
   .nav-auth-desktop {
     display: none !important;
@@ -306,6 +336,15 @@
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: var(--text-xs);
   color: #B9AEB1;
+}
+
+.footer-bottom__copyright {
+  flex: 0 0 100%;
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 /* Dashboard Shell */

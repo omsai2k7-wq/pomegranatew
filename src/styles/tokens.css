@@ -3,6 +3,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light only;
   /* Brand Palette */
   --color-primary: #B51F36;
   --color-primary-hover: #99182D;

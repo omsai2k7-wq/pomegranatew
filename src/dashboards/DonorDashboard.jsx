@@ -19,6 +19,7 @@ import { daysBetween, formatDateShort, formatDateTime, isWithinRecentDonationWin
 import { DigitalDonorIdCard } from '../components/DigitalDonorIdCard.jsx';
 import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from '../components/StatusBadge.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function DonorDashboard() {
   const { store, currentUser, userNotifications, unreadCount, addToast } = useStore();
@@ -345,7 +346,10 @@ export function DonorDashboard() {
           </div>
 
           <div className="card">
-            <h2 className="card__title">Donation History &amp; Participation Certificates</h2>
+            <div className="card__header">
+              <h2 className="card__title">Donation History &amp; Participation Certificates</h2>
+              <PomegranatePhoto variant="spot" alt="" />
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.85rem' }}>
               {donorDonations.length === 0 ? (
                 <EmptyState title="No donations recorded yet" />

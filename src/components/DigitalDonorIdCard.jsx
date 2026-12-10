@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Download, Printer } from 'lucide-react';
 import { PomegranateMark } from './BrandLogo.jsx';
+import { PomegranatePhoto } from './PomegranatePhoto.jsx';
 import { formatDateShort } from '../utils/date.js';
 
 export function DigitalDonorIdCard({ donor }) {
@@ -60,7 +61,9 @@ export function DigitalDonorIdCard({ donor }) {
             </div>
           </div>
 
-          <div className="donor-id-card__qr" ref={qrWrapRef}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <PomegranatePhoto variant="watermark" alt="" />
+            <div className="donor-id-card__qr" ref={qrWrapRef}>
             <QRCodeSVG
               value={qrPayload}
               size={104}
@@ -69,6 +72,7 @@ export function DigitalDonorIdCard({ donor }) {
               level="M"
               title={`QR verification code for ${donor.id}`}
             />
+            </div>
           </div>
         </div>
 

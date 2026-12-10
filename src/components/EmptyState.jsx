@@ -1,16 +1,15 @@
 import React from 'react';
-import { Inbox } from 'lucide-react';
+import { PomegranatePhoto } from './PomegranatePhoto.jsx';
 
 export function EmptyState({
-  icon: Icon = Inbox,
   title = 'No records found',
   description = 'Try clearing filters or adding a new entry.',
   action = null,
 }) {
   return (
     <div className="empty-state">
-      <div className="empty-state__icon">
-        <Icon size={24} />
+      <div style={{ marginBottom: '0.65rem' }}>
+        <PomegranatePhoto variant="spot" alt="" />
       </div>
       <h3>{title}</h3>
       <p className="text-muted" style={{ maxWidth: '46ch', marginInline: 'auto' }}>
@@ -35,6 +34,7 @@ export function LoadingState({ label = 'Loading view…' }) {
       role="status"
       aria-live="polite"
     >
+      <PomegranatePhoto variant="spot" alt="" />
       <div className="spinner" />
       <span className="text-muted" style={{ fontSize: '0.875rem' }}>
         {label}

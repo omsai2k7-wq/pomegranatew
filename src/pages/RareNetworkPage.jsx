@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { AlertOctagon, Phone, Search } from 'lucide-react';
+import { AlertOctagon, ExternalLink, Phone, Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext.jsx';
 import { CITIES } from '../utils/constants.js';
 import { BloodGroupBadge, RequestStatusBadge, UrgencyBadge } from '../components/StatusBadge.jsx';
 import { MedicalDisclaimer } from '../components/MedicalDisclaimer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { PomegranatePhoto } from '../components/PomegranatePhoto.jsx';
 
 export function RareNetworkPage() {
   const { store } = useStore();
@@ -34,7 +35,10 @@ export function RareNetworkPage() {
               <span className="section-kicker">Rare Blood Group Network</span>
               <h1>Rare Phenotypes &amp; Bombay (hh) Registry</h1>
             </div>
-            <span className="badge badge--blood">Reference Lab Supervised</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <span className="badge badge--blood">Reference Lab Supervised</span>
+              <PomegranatePhoto variant="spot" alt="" />
+            </div>
           </div>
           <p className="text-muted" style={{ maxWidth: '66ch', marginBottom: 0 }}>
             Specialized discovery coordination for ultra-rare phenotypes including Bombay (hh / Oh),
@@ -68,6 +72,35 @@ export function RareNetworkPage() {
           </div>
 
           <MedicalDisclaimer />
+
+          <div className="card card--soft">
+            <div className="card__header">
+              <div>
+                <h2 className="card__title">National Rare Blood Reference Portals</h2>
+                <p className="card__subtitle">
+                  Direct verified resources for Bombay (hh) and extended immunohematology testing in India.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <a
+                  href="https://www.bombaybloodgroup.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--primary btn--sm"
+                >
+                  <ExternalLink size={14} /> bombaybloodgroup.org
+                </a>
+                <a
+                  href="https://niih.org.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--secondary btn--sm"
+                >
+                  <ExternalLink size={14} /> ICMR-NIIH Mumbai
+                </a>
+              </div>
+            </div>
+          </div>
 
           <div className="card">
             <h2 className="card__title" style={{ marginBottom: '0.75rem' }}>Urgent Rare Requests</h2>
